@@ -23,3 +23,12 @@
 		mask-size: contain;
 	}
 }
+
+// Echo 的通知铃铛用的是标准 OOUI 图标（.mw-ui-icon-bellOutline），
+// 名字不在 skins.citizen.icons 的清单里，所以没有对应的 mask-image；
+// 而上面那条又把 background-image 抹成了 none，只剩 background-color: currentcolor，
+// 结果就是一个实心黑方块。这里给它单独补一份 mask，形状沿用核心那份 SVG。
+.mw-ui-icon-bellOutline::before {
+	-webkit-mask-image: url( 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2220%22%20height=%2220%22%20viewBox=%220%200%2020%2020%22%3E%3Ctitle%3E%20bell%20%3C/title%3E%3Cpath%20d=%22M8%2017h4v1a2%202%200%201%201-4%200zM9%200h2v1.6a5%205%200%200%201%204%205v4l2%202.8V16H3v-2.6l2-2.8v-4a5%205%200%200%201%204-5zm4%206.5a3%203%200%200%200-6%200v4.8L5%2014h10l-2-2.7z%22/%3E%3C/svg%3E' );
+	mask-image: url( 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2220%22%20height=%2220%22%20viewBox=%220%200%2020%2020%22%3E%3Ctitle%3E%20bell%20%3C/title%3E%3Cpath%20d=%22M8%2017h4v1a2%202%200%201%201-4%200zM9%200h2v1.6a5%205%200%200%201%204%205v4l2%202.8V16H3v-2.6l2-2.8v-4a5%205%200%200%201%204-5zm4%206.5a3%203%200%200%200-6%200v4.8L5%2014h10l-2-2.7z%22/%3E%3C/svg%3E' );
+}

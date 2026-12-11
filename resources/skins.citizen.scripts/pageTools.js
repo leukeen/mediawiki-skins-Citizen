@@ -5,9 +5,11 @@ const
 	VIEWS_ID = 'p-views',
 	ASSOCIATED_ID = 'p-associated-pages',
 	LIST_SELECTOR = '.citizen-menu__content-list',
-	// The one action worth a permanent slot. Both ids can be present; the
+	// The actions worth a permanent slot. Both edit ids can be present; the
 	// merged-button rule in Pagetools.less decides which of them is drawn.
-	KEEP_SELECTOR = '#ca-ve-edit, #ca-edit',
+	// The reading-list bookmark rides along so saving stays one tap away on
+	// phones instead of moving into the overflow card.
+	KEEP_SELECTOR = '#ca-ve-edit, #ca-edit, #ca-bookmark',
 	// What MenuItemDecorator::addButtonClassesToMenuItems adds. A list, not a
 	// prefix match, so nothing else can be taken by mistake.
 	BUTTON_CLASSES = [

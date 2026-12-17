@@ -90,7 +90,10 @@
 // There are no good way to target revision page
 .action-view {
 	&:has( .diff ),
-	&:has( .mw-revision ) {
+	&:has( .mw-revision ),
+	// 本地改动：VE 页的 action 仍是 view，`#ca-view` 会被标 selected 而隐藏；
+	// 匿名只读没有 `#ca-edit` 接手，菜单里就没有回阅读的入口。
+	&:has( .ve-ce-surface ) {
 		#ca-view {
 			position: relative;
 			visibility: visible;

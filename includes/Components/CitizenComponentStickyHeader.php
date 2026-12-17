@@ -17,13 +17,17 @@ class CitizenComponentStickyHeader implements CitizenComponent {
 
 	private const TALK_ICON = [
 		'id' => 'ca-talk-sticky-header',
-		'clickTarget' => '#ca-talk > a',
+		'clickTarget' => '#ca-talk:not(.selected) > a',
 		'icon' => 'speechBubbles'
 	];
 
+	// The view tab is marked `selected` on the page being viewed, where it is
+	// kept in the DOM but hidden with a sprite clip trick rather than removed, so
+	// target only the unselected view tab — i.e. the "back to the article" link
+	// shown on edit/history pages.
 	private const VIEW_ICON = [
 		'id' => 'ca-view-sticky-header',
-		'clickTarget' => '#ca-view > a',
+		'clickTarget' => '#ca-view:not(.selected) > a',
 		'icon' => 'eye'
 	];
 
@@ -37,27 +41,29 @@ class CitizenComponentStickyHeader implements CitizenComponent {
 		'icon' => 'article'
 	];
 
+	// Same trick as VIEW_ICON: a `selected` tab only points back at the page
+	// already open, so target the unselected one.
 	private const HISTORY_ICON = [
 		'id' => 'ca-history-sticky-header',
-		'clickTarget' => '#ca-history > a',
+		'clickTarget' => '#ca-history:not(.selected) > a',
 		'icon' => 'wikimedia-history'
 	];
 
 	private const EDIT_VE_ICON = [
 		'id' => 'ca-ve-edit-sticky-header',
-		'clickTarget' => '#ca-ve-edit > a',
+		'clickTarget' => '#ca-ve-edit:not(.selected) > a',
 		'icon' => 'wikimedia-edit'
 	];
 
 	private const EDIT_WIKITEXT_ICON = [
 		'id' => 'ca-edit-sticky-header',
-		'clickTarget' => '#ca-edit > a',
+		'clickTarget' => '#ca-edit:not(.selected) > a',
 		'icon' => 'wikimedia-wikiText'
 	];
 
 	private const EDIT_PROTECTED_ICON = [
 		'id' => 'ca-viewsource-sticky-header',
-		'clickTarget' => '#ca-viewsource > a',
+		'clickTarget' => '#ca-viewsource:not(.selected) > a',
 		'icon' => 'wikimedia-editLock'
 	];
 

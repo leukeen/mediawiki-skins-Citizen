@@ -69,6 +69,11 @@ const init = ( { document, window, mw, IntersectionObserver } ) => {
 		null;
 	const isNarrow = () => ( mobileQuery ? mobileQuery.matches : false );
 
+	// 本地改动：header 在顶部时窄屏也要这条栏（页头滚走后没有别的落点）。
+	const isMobileTopHeader = () =>
+		document.documentElement.classList.contains( 'citizen-header-position-mobile-top' );
+	const isStickyHeaderWanted = () => !isNarrow() || isMobileTopHeader();
+
 	// Built on first use rather than up front, because below tablet the bar is
 	// hidden and there is nothing for it to do — and building it is not free:
 	// it clones the page-tools dropdowns and keeps a MutationObserver on each
@@ -76,7 +81,7 @@ const init = ( { document, window, mw, IntersectionObserver } ) => {
 	// breakpoint never pays for either.
 	let stickyHeaderInstance = null;
 	const ensureStickyHeader = () => {
-		if ( !isStickyHeaderAllowed || isNarrow() ) {
+		if ( !isStickyHeaderAllowed || !isStickyHeaderWanted() ) {
 			return null;
 		}
 		if ( !stickyHeaderInstance ) {
@@ -150,10 +155,10 @@ const init = ( { document, window, mw, IntersectionObserver } ) => {
 	// exactly one side of it.
 	if ( mobileQuery && typeof mobileQuery.addEventListener === 'function' ) {
 		mobileQuery.addEventListener( 'change', () => {
-			if ( isNarrow() ) {
-				pauseStickyHeader();
-			} else {
+			if ( isStickyHeaderWanted() ) {
 				resumeStickyHeader();
+			} else {
+				pauseStickyHeader();
 			}
 		} );
 	}

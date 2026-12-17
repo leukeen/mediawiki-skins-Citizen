@@ -155,12 +155,39 @@
 		border-radius: var( --border-radius-medium );
 		box-shadow: var( --box-shadow-large );
 
+		// 本地改动：header 在顶部时这条回到页头文档流（上游那套贴底定位是给
+		// 底部浮条写的）。定位用 relative 是为了给卡片一个贴着按钮的包含块。
+		:root.citizen-header-position-mobile-top & {
+			position: relative;
+			right: auto;
+			bottom: auto;
+			height: auto;
+			max-inline-size: none;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+			background: none;
+			border: 0;
+			border-radius: 0;
+			box-shadow: none;
+		}
+
 		:not( .citizen-menu__card ) .mw-list-item {
 			--size-icon: 1rem;
+
+			// 本地改动：1rem 是给浮条省空间的，回到页头交回 :root 的 1.25rem
+			//（自定义属性继承，unset 即 inherit，不必再抄一个数）。
+			:root.citizen-header-position-mobile-top & {
+				--size-icon: unset;
+			}
 		}
 
 		&__tabs > .mw-portlet li > a {
 			height: var( --toolbar-size );
+
+			// 本地改动：交回按钮自己的 min-height（Codex 36px，与桌面一致）。
+			:root.citizen-header-position-mobile-top & {
+				height: auto;
+			}
 		}
 
 		&__item {
@@ -181,6 +208,14 @@
 			&::-webkit-scrollbar {
 				display: none;
 			}
+
+			// 本地改动：横向滚动与两端渐隐是为贴底浮条写的，现在会裁掉卡片。
+			:root.citizen-header-position-mobile-top & {
+				overflow: visible;
+				-webkit-mask-image: none;
+				mask-image: none;
+				animation: none;
+			}
 		}
 	}
 
@@ -190,6 +225,11 @@
 	// space for a button that is not there.
 	.citizen-page-aside-enabled:has( #citizen-toc ) .citizen-page-actions {
 		max-inline-size: ~'calc( 100% - var( --toolbar-size ) - var( --space-xs ) * 3 )';
+
+		// 本地改动：上面这条是给左下角目录按钮让位的，操作栏已经不在底部那一排。
+		:root.citizen-header-position-mobile-top & {
+			max-inline-size: none;
+		}
 	}
 
 	// Fade whichever edge the strip can still scroll towards. A strip with
@@ -229,6 +269,23 @@
 		margin: 0;
 	}
 
+	// 本地改动：卡片改跟操作栏走（上游固定钉在视口上，会撑满整屏）：
+	// top: 100% 落在按钮底边，宽度交给内容，右缘即最右那个按钮的右缘。
+	:root.citizen-header-position-mobile-top .citizen-page-actions .citizen-menu__card {
+		position: absolute;
+		inset: 100% 0 auto auto;
+		margin: 0;
+		margin-block-start: var( --space-xs );
+		white-space: nowrap; // 与桌面同一条规则：不断行，宽度按最长的一项撑开
+		.mixin-citizen-card-expand( down );
+	}
+
+	// 本地改动：语言按钮不是最右那一个，右缘再让出 2×space-xxl 才落在页头
+	// 左缘上。必须挂在 .citizen-page-actions 下：吸顶栏有同名容器。
+	:root.citizen-header-position-mobile-top .citizen-page-actions .citizen-page-languages .citizen-menu__card {
+		inset-inline-end: calc( var( --space-xxl ) * 2 );
+	}
+
 	// ...and autohide must not take it back: a transformed ancestor is the
 	// containing block for fixed descendants. Dropdown.less already locks page
 	// scroll while a card is open. Opacity too — the card would inherit the fade.
@@ -237,6 +294,13 @@
 		opacity: 1;
 		transform: none;
 		transition: none;
+	}
+
+	// 本地改动：autohide 的淡出是给贴底浮条的，这条已回到页头文档流，保持常驻。
+	:root.citizen-header-position-mobile-top .citizen-scroll--down .citizen-page-actions {
+		pointer-events: auto;
+		opacity: 1;
+		transform: none;
 	}
 
 	// The page header is a stacking context (z-index 1) around the page actions,

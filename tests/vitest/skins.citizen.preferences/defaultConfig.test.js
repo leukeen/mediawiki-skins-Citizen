@@ -21,14 +21,15 @@ describe( 'defaultConfig', () => {
 		expect( config.sections.behavior ).toHaveProperty( 'labelMsg' );
 	} );
 
-	it( 'should return all 6 built-in preferences', () => {
+	it( 'should return all 7 built-in preferences', () => {
 		const config = getDefaultConfig();
 		const keys = Object.keys( config.preferences );
 
-		expect( keys ).toHaveLength( 6 );
+		expect( keys ).toHaveLength( 7 );
 		expect( keys ).toContain( 'skin-theme' );
 		expect( keys ).toContain( 'citizen-feature-custom-font-size' );
 		expect( keys ).toContain( 'citizen-feature-custom-width' );
+		expect( keys ).toContain( 'citizen-feature-pure-black' );
 		expect( keys ).toContain( 'citizen-feature-image-dimming' );
 		expect( keys ).toContain( 'citizen-feature-autohide-navigation' );
 		expect( keys ).toContain( 'citizen-feature-performance-mode' );
@@ -83,10 +84,24 @@ describe( 'defaultConfig', () => {
 		expect( themePref.descriptionMsg ).toBeUndefined();
 	} );
 
-	it( 'should not offer the retired pure black switch', () => {
+	it( 'should offer the pure black switch right before image dimming', () => {
+		const config = getDefaultConfig();
+		const keys = Object.keys( config.preferences );
+
+		expect( keys.indexOf( 'citizen-feature-pure-black' ) )
+			.toBe( keys.indexOf( 'citizen-feature-image-dimming' ) - 1 );
+	} );
+
+	it( 'should declare the pure black switch as a dark-theme switch', () => {
 		const config = getDefaultConfig();
 
-		expect( config.preferences ).not.toHaveProperty( 'citizen-feature-pure-black' );
+		const pureBlack = config.preferences[ 'citizen-feature-pure-black' ];
+		expect( pureBlack.section ).toBe( 'appearance' );
+		expect( pureBlack.type ).toBe( 'switch' );
+		expect( pureBlack.options ).toEqual( [ '0', '1' ] );
+		expect( pureBlack.labelMsg ).toBe( 'citizen-feature-pure-black-name' );
+		expect( pureBlack.descriptionMsg ).toBe( 'citizen-feature-pure-black-description' );
+		expect( pureBlack.visibilityCondition ).toBe( 'dark-theme' );
 	} );
 
 	it( 'should use short-form options for switch prefs', () => {

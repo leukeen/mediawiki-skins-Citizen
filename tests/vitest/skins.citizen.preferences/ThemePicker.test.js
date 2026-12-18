@@ -49,6 +49,7 @@ beforeAll( async () => {
 
 beforeEach( () => {
 	vi.spyOn( window, 'getComputedStyle' ).mockImplementation( () => ( {
+		colorScheme: 'light',
 		getPropertyValue: ( name ) => BASELINE_KNOBS[ name ] || ''
 	} ) );
 } );
@@ -58,10 +59,10 @@ afterEach( () => {
 } );
 
 describe( 'ThemePicker', () => {
-	it( 'renders a CdxRadio per option', () => {
+	it( 'draws a circle for every option except black', () => {
 		const wrapper = mountThemePicker();
 
-		expect( wrapper.findAllComponents( { name: 'CdxRadio' } ) ).toHaveLength( 4 );
+		expect( wrapper.findAllComponents( { name: 'CdxRadio' } ) ).toHaveLength( 3 );
 	} );
 
 	it( 'wears the theme class on non-os circles', () => {
@@ -70,7 +71,12 @@ describe( 'ThemePicker', () => {
 		const circles = wrapper.findAll( '.citizen-preferences-themecircle' );
 		expect( circles[ 1 ].classes() ).toContain( 'skin-theme-clientpref-day' );
 		expect( circles[ 2 ].classes() ).toContain( 'skin-theme-clientpref-night' );
-		expect( circles[ 3 ].classes() ).toContain( 'skin-theme-clientpref-black' );
+	} );
+
+	it( 'leaves black to the panel\u2019s pure black switch', () => {
+		const wrapper = mountThemePicker( { modelValue: 'black' } );
+
+		expect( wrapper.find( '.skin-theme-clientpref-black' ).exists() ).toBe( false );
 	} );
 
 	it( 'renders the os circle as an adaptive split, not a theme class', () => {
@@ -85,7 +91,7 @@ describe( 'ThemePicker', () => {
 		const wrapper = mountThemePicker();
 
 		const circles = wrapper.findAll( '.citizen-preferences-themecircle' );
-		expect( circles ).toHaveLength( 4 );
+		expect( circles ).toHaveLength( 3 );
 		circles.forEach( ( circle ) => {
 			expect( circle.classes() ).toContain( 'citizen-theme-preview' );
 		} );
@@ -107,15 +113,15 @@ describe( 'ThemePicker', () => {
 		const wrapper = mountThemePicker();
 
 		const labels = wrapper.findAll( '.citizen-preferences-themepicker__srlabel' );
-		expect( labels.map( ( l ) => l.text() ) ).toEqual( [ 'Auto', 'Light', 'Dark', 'Black' ] );
+		expect( labels.map( ( l ) => l.text() ) ).toEqual( [ 'Auto', 'Light', 'Dark' ] );
 	} );
 
 	it( 'emits the hovered theme so the label row can preview it', async () => {
 		const wrapper = mountThemePicker( { modelValue: 'os' } );
 
-		await wrapper.findAllComponents( { name: 'CdxRadio' } )[ 3 ].trigger( 'mouseenter' );
+		await wrapper.findAllComponents( { name: 'CdxRadio' } )[ 2 ].trigger( 'mouseenter' );
 
-		expect( wrapper.emitted( 'update:hovered' ) ).toEqual( [ [ 'black' ] ] );
+		expect( wrapper.emitted( 'update:hovered' ) ).toEqual( [ [ 'night' ] ] );
 	} );
 
 	it( 'emits null when the pointer leaves the grid', async () => {
@@ -143,12 +149,20 @@ describe( 'ThemePicker', () => {
 			} );
 		} );
 
+		it( 'keeps the dark circle selected while the pure black switch is on', () => {
+			const wrapper = mountThemePicker( { modelValue: 'black' } );
+
+			wrapper.findAllComponents( { name: 'CdxRadio' } ).forEach( ( radio ) => {
+				expect( radio.props( 'modelValue' ) ).toBe( 'night' );
+			} );
+		} );
+
 		it( 'forwards each option value as inputValue and featureName as name', () => {
 			const wrapper = mountThemePicker();
 
 			const radios = wrapper.findAllComponents( { name: 'CdxRadio' } );
 			expect( radios.map( ( r ) => r.props( 'inputValue' ) ) )
-				.toEqual( [ 'os', 'day', 'night', 'black' ] );
+				.toEqual( [ 'os', 'day', 'night' ] );
 			radios.forEach( ( radio ) => {
 				expect( radio.props( 'name' ) ).toBe( 'skin-theme' );
 			} );

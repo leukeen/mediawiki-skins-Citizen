@@ -172,6 +172,7 @@ function findTrack( wrapper, featureName ) {
  */
 const ALL_PREF_CLASSES = [
 	'skin-theme-clientpref-os',
+	'citizen-feature-pure-black-clientpref-0',
 	'citizen-feature-custom-font-size-clientpref-standard',
 	'citizen-feature-custom-width-clientpref-standard',
 	'citizen-feature-image-dimming-clientpref-0',
@@ -229,9 +230,10 @@ describe( 'App', () => {
 
 			const sections = wrapper.findAll( '.citizen-preferences-section' );
 
-			// Appearance section: skin-theme, custom-font-size, custom-width, image-dimming
+			// Appearance: skin-theme, custom-font-size, custom-width,
+			// pure-black, image-dimming
 			const appearanceGroups = sections[ 0 ].findAll( '.citizen-preferences-group' );
-			expect( appearanceGroups ).toHaveLength( 4 );
+			expect( appearanceGroups ).toHaveLength( 5 );
 
 			// Behavior section: autohide-navigation, performance-mode
 			const behaviorGroups = sections[ 1 ].findAll( '.citizen-preferences-group' );
@@ -245,7 +247,7 @@ describe( 'App', () => {
 
 			const groups = wrapper.findAll( '.citizen-preferences-group' );
 
-			expect( groups ).toHaveLength( 6 );
+			expect( groups ).toHaveLength( 7 );
 		} );
 
 		it( 'should hide conditionally invisible groups via v-show', () => {
@@ -266,7 +268,7 @@ describe( 'App', () => {
 
 			const groups = wrapper.findAll( '.citizen-preferences-group' );
 
-			expect( groups ).toHaveLength( 6 );
+			expect( groups ).toHaveLength( 7 );
 		} );
 
 		it( 'should point each switch label at its input', () => {
@@ -310,11 +312,74 @@ describe( 'App', () => {
 
 			const switches = wrapper.findAllComponents( { name: 'CdxToggleSwitch' } );
 
-			// image-dimming (dark-theme), autohide-navigation (tablet-viewport)
-			// and performance-mode (always) are switch types
-			expect( switches ).toHaveLength( 3 );
+			// pure-black (dark-theme), image-dimming (dark-theme),
+			// autohide-navigation (tablet-viewport) and performance-mode
+			// (always) are switch types
+			expect( switches ).toHaveLength( 4 );
 
 			globalThis.matchMedia = savedMatchMedia;
+		} );
+
+		describe( 'pure black switch', () => {
+			/**
+			 * @param {import('@vue/test-utils').VueWrapper} wrapper
+			 * @return {import('@vue/test-utils').VueWrapper}
+			 */
+			function findPureBlack( wrapper ) {
+				return wrapper
+					.find( '#skin-client-prefs-citizen-feature-pure-black' )
+					.findComponent( { name: 'CdxToggleSwitch' } );
+			}
+
+			/**
+			 * @param {string} theme
+			 * @return {string[]}
+			 */
+			function classesWithTheme( theme ) {
+				return ALL_PREF_CLASSES.map(
+					( cls ) => cls.replace( 'skin-theme-clientpref-os', 'skin-theme-clientpref-' + theme )
+				);
+			}
+
+			it( 'should read its state from its own clientpref', () => {
+				mockColorScheme = 'dark';
+				const classes = ALL_PREF_CLASSES.map( ( cls ) =>
+					cls.replace(
+						'citizen-feature-pure-black-clientpref-0',
+						'citizen-feature-pure-black-clientpref-1'
+					) );
+
+				const wrapper = mountApp( classes );
+
+				expect( findPureBlack( wrapper ).props( 'modelValue' ) ).toBe( true );
+			} );
+
+			it( 'should keep its own clientpref, leaving the theme alone', async () => {
+				mockColorScheme = 'dark';
+				const wrapper = mountApp( classesWithTheme( 'night' ) );
+
+				findPureBlack( wrapper ).vm.$emit( 'update:modelValue', true );
+				await wrapper.vm.$nextTick();
+
+				expect( wrapper.vm.values[ 'citizen-feature-pure-black' ] ).toBe( '1' );
+				expect( wrapper.vm.values[ 'skin-theme' ] ).toBe( 'night' );
+			} );
+
+			it( 'should not turn the theme black even on Automatic', async () => {
+				// Automatic must survive the round trip: the switch recolors
+				// the surfaces in CSS, so the stored theme stays untouched.
+				mockColorScheme = 'dark';
+				const wrapper = mountApp( classesWithTheme( 'os' ) );
+
+				findPureBlack( wrapper ).vm.$emit( 'update:modelValue', true );
+				await wrapper.vm.$nextTick();
+				expect( wrapper.vm.values[ 'skin-theme' ] ).toBe( 'os' );
+
+				findPureBlack( wrapper ).vm.$emit( 'update:modelValue', false );
+				await wrapper.vm.$nextTick();
+				expect( wrapper.vm.values[ 'citizen-feature-pure-black' ] ).toBe( '0' );
+				expect( wrapper.vm.values[ 'skin-theme' ] ).toBe( 'os' );
+			} );
 		} );
 
 		it( 'should render no RadioGroup now that nothing built in is a radio', () => {
@@ -399,12 +464,15 @@ describe( 'App', () => {
 			expect( radioGroups[ 0 ].props( 'featureName' ) ).toBe( 'test-radio' );
 		} );
 
-		it( 'should preview the black theme as a chip wearing its theme class', () => {
+		it( 'should preview each drawn theme as a chip wearing its theme class', () => {
 			// The ThemePicker paints the real theme: each chip wears the bare
-			// .skin-theme-clientpref-<value> class.
+			// .skin-theme-clientpref-<value> class. Black is not drawn — the
+			// panel's pure black switch owns it.
 			const wrapper = mountApp( ALL_PREF_CLASSES );
 
-			expect( wrapper.find( '.skin-theme-clientpref-black' ).exists() ).toBe( true );
+			expect( wrapper.find( '.skin-theme-clientpref-day' ).exists() ).toBe( true );
+			expect( wrapper.find( '.skin-theme-clientpref-night' ).exists() ).toBe( true );
+			expect( wrapper.find( '.skin-theme-clientpref-black' ).exists() ).toBe( false );
 		} );
 
 		describe( 'unregistered active theme', () => {
@@ -619,7 +687,7 @@ describe( 'App', () => {
 
 			const groups = wrapper.findAll( '.citizen-preferences-group' );
 
-			expect( groups ).toHaveLength( 7 );
+			expect( groups ).toHaveLength( 8 );
 		} );
 	} );
 
@@ -703,7 +771,7 @@ describe( 'App', () => {
 				wrapper.find( '#skin-client-prefs-skin-theme' ).exists()
 			).toBe( false );
 			// The other appearance prefs still render.
-			expect( wrapper.findAll( '.citizen-preferences-group' ) ).toHaveLength( 5 );
+			expect( wrapper.findAll( '.citizen-preferences-group' ) ).toHaveLength( 6 );
 		} );
 
 		it( 'should hide a section whose preferences are all hidden', () => {

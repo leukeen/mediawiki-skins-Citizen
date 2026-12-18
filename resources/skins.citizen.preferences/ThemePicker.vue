@@ -8,9 +8,9 @@
 			@mouseleave="$emit( 'update:hovered', null )"
 		>
 			<cdx-radio
-				v-for="option in options"
+				v-for="option in themeOptions"
 				:key="option.value"
-				:model-value="modelValue"
+				:model-value="selection"
 				:input-value="option.value"
 				:name="featureName"
 				@update:model-value="$emit( 'update:modelValue', $event )"
@@ -29,7 +29,7 @@
 </template>
 
 <script>
-const { defineComponent, ref, onMounted } = require( 'vue' );
+const { defineComponent, ref, computed, onMounted } = require( 'vue' );
 const { CdxRadio } = require( '../../codex.js' );
 const { measureIdentityBaseline } = require( './themePreviewBaseline.js' );
 
@@ -43,8 +43,19 @@ module.exports = exports = defineComponent( {
 		featureName: { type: String, required: true }
 	},
 	emits: [ 'update:modelValue', 'update:hovered' ],
-	setup() {
+	setup( props ) {
 		const rootEl = ref( null );
+		// Black is a modifier of Dark rather than a look of its own, so the
+		// picker leaves it to the panel's pure black switch (App.vue).
+		const themeOptions = computed(
+			() => props.options.filter( ( option ) => option.value !== 'black' )
+		);
+		// While that switch has Black on, the Dark circle is the one that
+		// reads as selected.
+		const selection = computed(
+			() => ( props.modelValue === 'black' ? 'night' : props.modelValue )
+		);
+
 		// Publish the wiki's identity-knob baseline (defaults plus any
 		// admin rebrand at :root) on the picker root: the circles'
 		// theme-preview scope (themePreview.less) declares its knobs as
@@ -59,7 +70,7 @@ module.exports = exports = defineComponent( {
 				);
 			}
 		} );
-		return { rootEl };
+		return { rootEl, themeOptions, selection };
 	}
 } );
 </script>

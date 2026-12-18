@@ -106,6 +106,8 @@
 	"citizen-feature-performance-mode-description": "减少动画和视觉效果",
 	"citizen-feature-performance-mode-0-label": "关闭",
 	"citizen-feature-performance-mode-1-label": "开启",
+	"citizen-feature-pure-black-name": "纯黑模式",
+	"citizen-feature-pure-black-description": "将深灰色背景替换为纯黑色",
 	"citizen-feature-image-dimming-name": "调暗图像",
 	"citizen-feature-image-dimming-description": "降低图像的亮度",
 	"citizen-feature-image-dimming-0-label": "关闭",

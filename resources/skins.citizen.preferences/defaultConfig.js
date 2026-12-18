@@ -55,6 +55,19 @@ function getDefaultConfig() {
 			},
 			// Switch preferences use short-form options (strings).
 			// normalizeConfig() converts these to { value: '0' } / { value: '1' }.
+			//
+			// Back from retirement: this fork keeps black out of the theme
+			// picker and leaves it as this row, a modifier that recolors
+			// whatever dark theme is in effect (tokens.less) instead of
+			// becoming one.
+			'citizen-feature-pure-black': {
+				section: 'appearance',
+				options: [ '0', '1' ],
+				type: 'switch',
+				labelMsg: 'citizen-feature-pure-black-name',
+				descriptionMsg: 'citizen-feature-pure-black-description',
+				visibilityCondition: 'dark-theme'
+			},
 			'citizen-feature-image-dimming': {
 				section: 'appearance',
 				options: [ '0', '1' ],

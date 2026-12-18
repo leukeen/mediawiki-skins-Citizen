@@ -70,4 +70,19 @@
 	// Shipped themes. Each theme file is self-contained — selector,
 	// color-scheme, and overrides — mirroring the wiki-facing contract.
 	.tokens-theme-black();
+
+	// The pure black switch. It predates Black as a theme and stays a
+	// modifier rather than a theme choice: it recolors whatever dark theme
+	// is in effect, so a reader on Automatic keeps following the OS and
+	// switching it off returns to plain dark. Two classes on :root outrank
+	// the single-theme-class rules above.
+	.citizen-feature-pure-black-clientpref-1.skin-theme-clientpref-night {
+		.tokens-black-surfaces();
+	}
+
+	@media ( prefers-color-scheme: dark ) {
+		.citizen-feature-pure-black-clientpref-1.skin-theme-clientpref-os {
+			.tokens-black-surfaces();
+		}
+	}
 }

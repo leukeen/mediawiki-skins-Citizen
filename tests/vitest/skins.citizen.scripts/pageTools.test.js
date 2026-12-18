@@ -8,7 +8,7 @@ const TABS = `
 		<div class="citizen-menu__heading">Views</div>
 		<div class="citizen-menu__content">
 			<ul class="citizen-menu__content-list">
-				<li id="ca-view" class="mw-list-item"><a href="/wiki/Foo" class="citizen-cdx-button--size-large cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet">Read</a></li>
+				<li id="ca-view" class="mw-list-item selected"><a href="/wiki/Foo" class="citizen-cdx-button--size-large cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet">Read</a></li>
 				<li id="ca-ve-edit" class="mw-list-item"><a href="#" class="cdx-button cdx-button--weight-quiet">Edit</a></li>
 				<li id="ca-history" class="mw-list-item"><a href="#" class="citizen-cdx-button--size-large cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet">View history</a></li>
 			</ul>
@@ -72,7 +72,7 @@ describe( 'pageTools', () => {
 		expect( cardViewIds() ).toEqual( [ 'ca-move' ] );
 	} );
 
-	it( 'keeps only the editor in the bar below tablet', () => {
+	it( 'keeps the editor and the read link in the bar below tablet', () => {
 		const tools = createPageTools( { document, window: makeWindow( true ) } );
 
 		tools.init();
@@ -80,7 +80,7 @@ describe( 'pageTools', () => {
 		const remaining = Array.from(
 			document.querySelectorAll( '#p-views .citizen-menu__content-list > li' )
 		).map( ( n ) => n.id );
-		expect( remaining ).toEqual( [ 'ca-ve-edit' ] );
+		expect( remaining ).toEqual( [ 'ca-view', 'ca-ve-edit' ] );
 	} );
 
 	it( 'moves the displaced views and the associated pages into the card', () => {
@@ -88,8 +88,22 @@ describe( 'pageTools', () => {
 
 		tools.init();
 
-		expect( cardViewIds() ).toEqual( [ 'ca-view', 'ca-history', 'ca-talk', 'ca-move' ] );
+		expect( cardViewIds() ).toEqual( [ 'ca-history', 'ca-talk', 'ca-move' ] );
 		expect( document.getElementById( 'p-associated-pages' ).closest( '.citizen-menu__card' ) ).not.toBeNull();
+	} );
+
+	it( 'keeps the read link even while it is the selected view', () => {
+		// An editor, a diff or an old revision all leave the action at `view`,
+		// so MediaWiki marks the read link `selected`. The slot is still its:
+		// Menu.less reveals it there, and hides it on the page being read.
+		const tools = createPageTools( { document, window: makeWindow( true ) } );
+
+		tools.init();
+
+		expect( document.querySelector( '#p-views > .citizen-menu__content > .citizen-menu__content-list' )
+			.contains( document.getElementById( 'ca-view' ) ) ).toBe( true );
+		expect( document.getElementById( 'ca-view' ).classList.contains( 'selected' ) ).toBe( true );
+		expect( card().contains( document.getElementById( 'ca-view' ) ) ).toBe( false );
 	} );
 
 	it( 'moves the associated pages out of a cached bar without the tabs wrapper', () => {
@@ -106,7 +120,7 @@ describe( 'pageTools', () => {
 
 		tools.init();
 
-		const shell = document.getElementById( 'ca-view' ).closest( 'nav' );
+		const shell = document.getElementById( 'ca-history' ).closest( 'nav' );
 		expect( shell.id ).toBe( '' );
 		expect( shell.getAttribute( 'aria-label' ) ).toBe( 'Views' );
 		expect( shell.querySelector( '.citizen-menu__heading' ).textContent.trim() ).toBe( 'Views' );
@@ -165,7 +179,7 @@ describe( 'pageTools', () => {
 		const inBar = Array.from(
 			document.querySelectorAll( '#p-views .citizen-menu__content-list > li' )
 		).map( ( n ) => n.id );
-		expect( inBar ).toEqual( [ 'ca-ve-edit' ] );
+		expect( inBar ).toEqual( [ 'ca-view', 'ca-ve-edit' ] );
 	} );
 
 	it( 'leaves a late editor button in the bar', async () => {
@@ -214,13 +228,13 @@ describe( 'pageTools', () => {
 				observe() {}
 			} }
 		} );
-		const original = document.querySelector( '#ca-view > a' ).className;
+		const original = document.querySelector( '#ca-history > a' ).className;
 		tools.init();
 
 		query.matches = false;
 		tools.sync();
 
-		expect( document.querySelector( '#ca-view > a' ).className ).toBe( original );
+		expect( document.querySelector( '#ca-history > a' ).className ).toBe( original );
 		expect( document.querySelector( '#ca-talk > a' ).className ).toMatch( /^new / );
 	} );
 

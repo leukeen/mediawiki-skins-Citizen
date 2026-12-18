@@ -25,9 +25,11 @@ class CitizenComponentStickyHeader implements CitizenComponent {
 	// kept in the DOM but hidden with a sprite clip trick rather than removed, so
 	// target only the unselected view tab — i.e. the "back to the article" link
 	// shown on edit/history pages.
+	// Exception: VisualEditor keeps `?veaction=edit` on the view action, so the
+	// selected view tab is the way out — the read link it points at is the article.
 	private const VIEW_ICON = [
 		'id' => 'ca-view-sticky-header',
-		'clickTarget' => '#ca-view:not(.selected) > a',
+		'clickTarget' => '#ca-view:not(.selected) > a, .ve-active #ca-view > a',
 		'icon' => 'eye'
 	];
 

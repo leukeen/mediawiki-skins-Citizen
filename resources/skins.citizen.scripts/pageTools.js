@@ -8,8 +8,12 @@ const
 	// The actions worth a permanent slot. Both edit ids can be present; the
 	// merged-button rule in Pagetools.less decides which of them is drawn.
 	// The reading-list bookmark rides along so saving stays one tap away on
-	// phones instead of moving into the overflow card.
-	KEEP_SELECTOR = '#ca-ve-edit, #ca-edit, #ca-bookmark',
+	// phones instead of moving into the overflow card. So does the read tab:
+	// outside the reader it is the way out of whatever is on screen — an
+	// editor, a diff, an old revision — and a way out filed under the overflow
+	// card is a dead end. While it is the view being read, Menu.less hides it.
+	// Visibility is CSS's call; this list only decides the slot.
+	KEEP_SELECTOR = '#ca-ve-edit, #ca-edit, #ca-view, #ca-bookmark',
 	// What MenuItemDecorator::addButtonClassesToMenuItems adds. A list, not a
 	// prefix match, so nothing else can be taken by mistake.
 	BUTTON_CLASSES = [

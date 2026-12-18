@@ -59,14 +59,6 @@
 
 		.citizen-header {
 			transition-property: transform;
-
-			// 本地改动：栏的毛玻璃在 `.citizen-header::after`（才是「蒙版」），
-			// 让它随栏反向平移，净位移为零（同知乎 `.AppHeader`）。
-			&::after {
-				transition-property: transform;
-				transition-duration: var( --transition-duration-medium );
-				transition-timing-function: var( --transition-timing-function-ease-out );
-			}
 		}
 
 		.citizen-page-header,
@@ -79,16 +71,14 @@
 			transition-property: opacity;
 		}
 
-		// 本地改动：槽内内容层的曲线，与导航条同处声明，down／up 再按方向覆盖。
+		// 本地改动：槽内内容层是新元素，得自己声明曲线；与导航条一样恒用入场曲线。
 		.citizen-sticky-header-container .citizen-sticky-header {
 			transition-timing-function: var( --transition-timing-function-ease-out );
 		}
 
 		.citizen-scroll--down {
-			// header should use the same timing function
-			.citizen-sticky-header-container,
-			.citizen-sticky-header-container .citizen-sticky-header,
-			.citizen-header,
+			// 本地改动：栏与导航条进出都用入场曲线（ease-out），见本节下方说明；
+			// ToC 与操作栏仍按上游在收起时切 ease-in。
 			.citizen-toc,
 			.citizen-page-actions {
 				transition-timing-function: var( --transition-timing-function-ease-in );
@@ -121,23 +111,16 @@
 		// header via --header-size-block-start.)
 		&.citizen-header-position-mobile-top .citizen-scroll--down .citizen-header {
 			transform: translate3d( 0, -100%, 0 );
-
-			// 本地改动：栏上滑 57px，蒙版反向补回 57px（含 1px 底边，否则漏缝），
-			// 曲线一并换 ease-in，否则补偿慢半拍、蒙版会晃。
-			&::after {
-				transform: translateY( ~'calc( 100% + var( --border-width-base ) )' );
-				transition-timing-function: var( --transition-timing-function-ease-in );
-			}
 		}
 
 		// 本地改动：与上游相反——导航条让出的位置由这条栏的内容接住。
 		// 栏自身不再位移，改由内容在槽里上下滑（槽见 StickyHeader.less），
 		// 且只在 visible 时给，没 visible 时默认就停在槽底。
 		&.citizen-header-position-mobile-top .citizen-scroll--down.citizen-sticky-header-visible .citizen-sticky-header-container {
-			// 抵消上游 `-100% - header`，否则整条栏（含槽）被搬出视口。
-			transform: none;
 			// 只在槽在场时打开，回顶/未过标题仍回到上游的 hidden。
 			visibility: visible;
+			// 抵消上游 `-100% - header`，否则整条栏（含槽）被搬出视口。
+			transform: none;
 
 			.citizen-sticky-header {
 				transform: none;
@@ -145,12 +128,25 @@
 		}
 
 		&.citizen-header-position-mobile-top .citizen-scroll--up.citizen-sticky-header-visible .citizen-sticky-header-container {
+			// 退场即等同上游的隐藏态：`visibility` 是离散过渡，走完过渡才切断，
+			// 动画照旧；顺带让被裁掉的按钮不可聚焦，卡片也不会从槽底露出来。
+			visibility: hidden;
 			transform: none;
+
+			.citizen-sticky-header {
+				// 退到槽底，与隐藏态同值，中途不跳。速度与曲线都跟入场一致：
+				// 槽比导航条低一级，栏是滑到导航条背后去的，不需要抢先。
+				transform: translateY( var( --sticky-slot-block-size ) );
+			}
+		}
+
+		// 旋转屏幕等场景只加了 visible、没加方向类，上游此时按 `transform: none`
+		// 把栏显示在导航条下方；这里保持同样语义——内容停在槽内，不留一格空槽。
+		&.citizen-header-position-mobile-top.citizen-sticky-header-visible:not( .citizen-scroll--down ):not( .citizen-scroll--up ) .citizen-sticky-header-container {
 			visibility: visible;
 
 			.citizen-sticky-header {
-				// 退到槽底，与隐藏态同值，中途不跳。
-				transform: translateY( var( --sticky-slot-block-size ) );
+				transform: none;
 			}
 		}
 	}

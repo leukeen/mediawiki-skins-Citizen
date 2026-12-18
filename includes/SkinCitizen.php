@@ -48,6 +48,7 @@ class SkinCitizen extends SkinMustache {
 
 	private const DEFAULT_CLIENT_PREFS = [
 		'skin-theme' => 'os',
+		'citizen-feature-pure-black' => '0',
 		'citizen-feature-autohide-navigation' => '1',
 		'citizen-feature-image-dimming' => '0',
 		'citizen-feature-custom-font-size' => 'standard',
@@ -314,6 +315,16 @@ class SkinCitizen extends SkinMustache {
 		// TODO: Pass tagline through the component instead of reaching across template data
 		$parentData['data-sticky-header']['html-sticky-header-tagline'] =
 			$this->prepareStickyHeaderTagline( $parentData['data-page-heading']['html-tagline'] );
+
+		// 标题同样来自核心的 html-title，没走 PageHeading 那道括号处理，
+		// 栏里的括号会跟标题同色同大；补同一刀，样式交给 CSS。
+		// 核心在标题为空时给的是 null，保持原样不动。
+		if ( is_string( $parentData['html-title'] ?? null ) ) {
+			$parentData['data-sticky-header']['html-title'] = CitizenComponentPageHeading::formatParenthesis(
+				$title,
+				$parentData['html-title']
+			);
+		}
 
 		// TODO: Pass the home icon through the component instead of injecting into logos data
 		$parentData['data-logos']['icon-home'] = 'home';

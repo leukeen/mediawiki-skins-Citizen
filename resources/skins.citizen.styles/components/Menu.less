@@ -88,20 +88,32 @@
 
 // HACK: Restore view button on revision page (#845)
 // There are no good way to target revision page
+// 本地改动：这几处的 `#ca-view` 都被核心标成 selected 而隐藏，但它在本皮肤的
+// 操作栏里是常驻的退出口（pageTools.js 的 KEEP_SELECTOR 收它），需要把
+// 「选中即隐藏」盖回来。
+.mixin-citizen-reveal-view-tab() {
+	position: relative;
+	visibility: visible;
+	width: auto;
+	height: auto;
+	overflow: initial;
+	white-space: unset;
+	clip-path: unset;
+}
+
 .action-view {
 	&:has( .diff ),
-	&:has( .mw-revision ),
-	// 本地改动：VE 页的 action 仍是 view，`#ca-view` 会被标 selected 而隐藏；
-	// 匿名只读没有 `#ca-edit` 接手，菜单里就没有回阅读的入口。
-	&:has( .ve-ce-surface ) {
+	&:has( .mw-revision ) {
 		#ca-view {
-			position: relative;
-			visibility: visible;
-			width: auto;
-			height: auto;
-			overflow: initial;
-			white-space: unset;
-			clip-path: unset;
+			.mixin-citizen-reveal-view-tab();
 		}
 	}
+}
+
+// VE 激活时 `ve-activated` 挂在 <html> 上，与 <body> 的 `action-view` 不是同一个
+// 元素，所以不能并进上面的 `&`。用 VE 自己的开关而不是探测编辑器 DOM：它在
+// activate/deactivate 里与 `updateTabs()` 同一次任务内切换，退出时不会留下
+// 「编辑已出现、阅读还没收」的过渡帧。
+.ve-activated #ca-view {
+	.mixin-citizen-reveal-view-tab();
 }

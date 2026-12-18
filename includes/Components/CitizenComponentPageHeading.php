@@ -178,16 +178,33 @@ class CitizenComponentPageHeading implements CitizenComponent {
 	 * Return the modified page heading HTML
 	 */
 	private function getPageHeading(): string {
-		if ( !$this->title->isContentPage() ) {
-			return $this->titleData;
+		return self::formatParenthesis( $this->title, $this->titleData );
+	}
+
+	/**
+	 * Wrap the trailing parenthesis of a title in `.mw-page-title-parenthesis`,
+	 * which drops it to heading-4 and the subtle colour.
+	 *
+	 * Shared with the sticky header: its title is core's `html-title`, which never
+	 * passes through this component, so the parenthesis there would otherwise keep
+	 * the title's own colour and size.
+	 *
+	 * The parenthesis must be the last thing in the string, so anchor on the
+	 * closing tag or the end of the string: `</span>` for a plain title, `</h1>`
+	 * for a displaytitle, and nothing at all when the caller hands over the inner
+	 * HTML of `html-title` rather than the whole heading.
+	 */
+	public static function formatParenthesis( Title $title, string $html ): string {
+		if ( !$title->isContentPage() ) {
+			return $html;
 		}
 
-		// Look for the </span> or </h1> to ensure that it is the last parenthesis of the title
-		// </h1> occurs when the title is a displaytitle
-		$pattern = '/\s?(\p{Ps}(?:[^\p{Ps}\p{Pe}]++|(?1))*+\p{Pe})<\/(span|h1)>/u';
-		$replacement = ' <span class="mw-page-title-parenthesis">$1</span></$2>';
+		// 前后都不补空格：标题文字常被整段选中当作页面名或链接粘贴，多一个空格就落到不存在的页面
+		$pattern = '/(\p{Ps}(?:[^\p{Ps}\p{Pe}]++|(?1))*+\p{Pe})(?=<\/(?:span|h1)>|\s*$)/u';
+		$replacement = '<span class="mw-page-title-parenthesis">$1</span>';
 
-		return preg_replace( $pattern, $replacement, $this->titleData );
+		// PCRE 出错时 preg_replace 返回 null，退回原文，别让标题把整页打挂
+		return preg_replace( $pattern, $replacement, $html ) ?? $html;
 	}
 
 	/**

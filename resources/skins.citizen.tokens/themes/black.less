@@ -9,28 +9,38 @@
  */
 @import ( reference ) '../dark-overrides.less';
 
+/**
+ * What Black changes about a dark theme: the surfaces. Shared by the
+ * Black theme itself and by the pure black switch
+ * (tokens.less), which applies it on top of whatever dark theme is in
+ * effect instead of replacing the theme.
+ */
+.tokens-black-surfaces() {
+	color-scheme: dark;
+	.tokens-dark-overrides();
+
+	// Neutral ramp at zero chroma — pure gray, no accent tint. Same
+	// lightness stops as primitives-citizen.less, except the deepest
+	// stop drops to 0% so surface-0 renders pitch black. Hue is
+	// inert at chroma 0. The primary ramp is untouched: the
+	// progressive accent stays tinted on black.
+	--color-neutral-50: oklch( 98% 0 0 );
+	--color-neutral-100: oklch( 94% 0 0 );
+	--color-neutral-200: oklch( 90% 0 0 );
+	--color-neutral-300: oklch( 84% 0 0 );
+	--color-neutral-400: oklch( 73% 0 0 );
+	--color-neutral-500: oklch( 51% 0 0 );
+	--color-neutral-600: oklch( 39% 0 0 );
+	--color-neutral-700: oklch( 30% 0 0 );
+	--color-neutral-800: oklch( 22% 0 0 );
+	--color-neutral-900: oklch( 17% 0 0 );
+	--color-neutral-1000: oklch( 0% 0 0 );
+}
+
 .tokens-theme-black() {
 	// Bare clientpref class so the palette applies on <html> and on a
 	// nested ThemePicker chip.
 	.skin-theme-clientpref-black {
-		color-scheme: dark;
-		.tokens-dark-overrides();
-
-		// Neutral ramp at zero chroma — pure gray, no accent tint. Same
-		// lightness stops as primitives-citizen.less, except the deepest
-		// stop drops to 0% so surface-0 renders pitch black. Hue is
-		// inert at chroma 0. The primary ramp is untouched: the
-		// progressive accent stays tinted on black.
-		--color-neutral-50: oklch( 98% 0 0 );
-		--color-neutral-100: oklch( 94% 0 0 );
-		--color-neutral-200: oklch( 90% 0 0 );
-		--color-neutral-300: oklch( 84% 0 0 );
-		--color-neutral-400: oklch( 73% 0 0 );
-		--color-neutral-500: oklch( 51% 0 0 );
-		--color-neutral-600: oklch( 39% 0 0 );
-		--color-neutral-700: oklch( 30% 0 0 );
-		--color-neutral-800: oklch( 22% 0 0 );
-		--color-neutral-900: oklch( 17% 0 0 );
-		--color-neutral-1000: oklch( 0% 0 0 );
+		.tokens-black-surfaces();
 	}
 }

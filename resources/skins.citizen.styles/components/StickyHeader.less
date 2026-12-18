@@ -52,15 +52,15 @@
 			// 详见文档 6.9；配置保持默认的 bottom 就走上游原路径。
 			:root.citizen-header-position-mobile-top & {
 				--sticky-slot-block-size: ~'calc( var( --header-size-block-start ) + var( --border-width-base ) )';
-
+				// 低导航条一级：退场时滑到导航条背后，不抢视线；仍高于 ToC 与操作栏（100）。
+				z-index: @z-index-fixed - 1;
 				display: block;
-				z-index: @z-index-fixed + 1;
 				height: var( --sticky-slot-block-size );
 				margin-top: 0;
-				transform: none;
 				overflow: hidden;
-				// 槽是空的，却仍盖在导航条上：显隐交给裁切，命中权交给内容。
+				// 槽是空的，不接点击：显隐交给裁切，命中权交给内容。
 				pointer-events: none;
+				transform: none;
 
 				// 下拉卡片从栏底展开，需要逃出槽外。
 				&:has( .citizen-dropdown-details[ open ] ) {
@@ -74,20 +74,11 @@
 
 				// 内容默认停在槽底（整块被裁掉），下滚时滑回槽里（0）。
 				.citizen-sticky-header {
-					transform: translateY( var( --sticky-slot-block-size ) );
 					pointer-events: auto;
-					transition-property: transform;
-					// 曲线在 features.less 里按滚动方向切换（要压过那边的 down/up
-					// 例外，必须同处声明）。
+					transform: translateY( var( --sticky-slot-block-size ) );
+					// 曲线在 features.less 里声明（要压过那边的方向例外，必须同处声明）。
 					transition-duration: var( --transition-duration-medium );
-				}
-			}
-
-			// 蒙版只留一块：导航条的 ::after 已经铺满槽，这条栏再叠一层 0.9 白
-			// 会发闷。性能模式关掉毛玻璃时 ::after 不生成，那时栏必须自带背景。
-			:root.citizen-header-position-mobile-top.citizen-feature-performance-mode-clientpref-0 & {
-				.citizen-sticky-header-background {
-					display: none;
+					transition-property: transform;
 				}
 			}
 		}
@@ -200,11 +191,43 @@
 		font-size: var( --font-size-large );
 		font-weight: var( --font-weight-semi-bold );
 		color: var( --color-emphasized );
+
+		// 括号自带 heading-4 的行高，比标题行高出一截，会把整条栏撑高 1px 并顶掉底边。
+		.mw-page-title-parenthesis {
+			line-height: inherit;
+		}
+
+		// 带状态标记时走不换行的 flex 行：原子行内盒子在 nowrap 里会被整块挤到下一行。
+		&:has( [ role='img' ] ) {
+			display: flex;
+			gap: var( --space-xxs );
+			align-items: center;
+
+			> :first-child {
+				min-width: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
+
+		// 标记的 32/44px 点击区在 aria-hidden 的栏里点不动，尺寸收回图标本身。
+		[ role='img' ] {
+			flex: none;
+			min-width: 0;
+			min-height: 0;
+			overflow: hidden;
+			vertical-align: middle;
+		}
+
+		// 栏是裁切浮条，浮层没有落点。
+		.cdx-tooltip {
+			display: none;
+		}
 	}
 
 	&-page-tagline {
-		// 本地改动：显示副标题（桌面与小屏都要）。inline 让标题的 block 自然换行。
-		display: inline;
+		// 本地改动：桌面与小屏都显示副标题，靠标题的 block 自然换行。
 		font-size: var( --font-size-x-small );
 		color: var( --color-subtle );
 	}

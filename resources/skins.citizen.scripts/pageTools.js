@@ -410,7 +410,9 @@ class PageTools {
 	 * @param {Event} event
 	 */
 	handleDropdownToggle( event ) {
-		const details = event.target;
+		// The listener sits on the document, so the event type alone says nothing
+		// about where it came from; a `toggle` only ever comes from a details.
+		const details = /** @type {HTMLDetailsElement} */ ( event.target );
 		if ( details.open || details.tagName !== 'DETAILS' || typeof details.closest !== 'function' ) {
 			return;
 		}
@@ -418,13 +420,15 @@ class PageTools {
 		if ( !container ) {
 			return;
 		}
-		const nested = Array.from(
-			container.querySelectorAll( `.${ LANGUAGES_ITEM_CLASS } .citizen-dropdown-details[ open ]` )
+		const nested = /** @type {HTMLDetailsElement[]} */ (
+			Array.from(
+				container.querySelectorAll( `.${ LANGUAGES_ITEM_CLASS } .citizen-dropdown-details[ open ]` )
+			)
 		);
 		if ( nested.length === 0 ) {
 			return;
 		}
-		const card = details.nextElementSibling;
+		const card = /** @type {HTMLElement|null} */ ( details.nextElementSibling );
 		if ( !card || !card.classList.contains( 'citizen-menu__card' ) ) {
 			nested.forEach( ( item ) => {
 				item.open = false;
@@ -442,7 +446,7 @@ class PageTools {
 	 * change), where nothing would ever release it.
 	 *
 	 * @param {HTMLElement} card
-	 * @param {HTMLElement[]} nested
+	 * @param {HTMLDetailsElement[]} nested
 	 */
 	closeAfterFold( card, nested ) {
 		let timer = 0;

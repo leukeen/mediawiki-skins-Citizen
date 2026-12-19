@@ -28,6 +28,10 @@ const
 	// Worn by the bar's own languages portlet while the row above stands in for
 	// it. Pagetools.less draws nothing for it otherwise.
 	LANGUAGES_COLLAPSED_CLASS = 'citizen-page-languages--collapsed',
+	// The header position whose bar cannot hold the languages button. Only under
+	// it does the row above have a job; both this script and Pagetools.less key
+	// off the same class, so the swap exists in exactly one layout.
+	MOBILE_TOP_CLASS = 'citizen-header-position-mobile-top',
 	// Fallback for a card that closes without reporting its fold. The floor
 	// only — the card's own duration is read on top of it, so a slowed-down fold
 	// is not cut short (the card would drop to its header height mid-fold).
@@ -295,6 +299,16 @@ class PageTools {
 	 * label comes back empty: that message never reaches script.
 	 */
 	ensureLanguagesItem() {
+		// Only the sticky-bar layout takes the languages button off the bar. In
+		// every other header position the button stays where it is, so this row
+		// would be a second way into the same menu, sitting right above the first.
+		if (
+			!this.document.documentElement.classList.contains(
+				MOBILE_TOP_CLASS
+			)
+		) {
+			return;
+		}
 		const button = this.document.querySelector(
 			'.citizen-page-languages .citizen-dropdown-summary'
 		);

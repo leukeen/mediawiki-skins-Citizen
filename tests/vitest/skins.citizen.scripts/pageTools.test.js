@@ -249,6 +249,11 @@ describe( 'pageTools', () => {
 } );
 
 describe( 'languages shortcut', () => {
+	const MOBILE_TOP = 'citizen-header-position-mobile-top';
+	afterEach( () => {
+		document.documentElement.classList.remove( MOBILE_TOP );
+	} );
+
 	const LANGUAGES = `
 		<div class="citizen-page-languages citizen-page-actions__item citizen-dropdown">
 			<details class="citizen-dropdown-details">
@@ -269,6 +274,9 @@ describe( 'languages shortcut', () => {
 		</div>`;
 
 	const fill = ( extra = LANGUAGES ) => {
+		// The row only exists in the sticky-bar layout; every case below that
+		// expects it runs in that layout.
+		document.documentElement.classList.add( MOBILE_TOP );
 		document.body.innerHTML = `
 			<div class="citizen-page-actions">
 				<div class="citizen-page-actions__tabs">${ TABS }</div>${ MORE_DETAILS }${ extra }
@@ -353,6 +361,17 @@ describe( 'languages shortcut', () => {
 		createPageTools( { document, window: makeWindow( true ) } ).init();
 
 		expect( entry( document ) ).toBeNull();
+	} );
+
+	it( 'adds nothing outside the sticky-bar layout', () => {
+		// Any other header position keeps the button on the bar, so a stand-in
+		// row here would be a second way into the same menu.
+		fill();
+		document.documentElement.classList.remove( MOBILE_TOP );
+		createPageTools( { document, window: makeWindow( true ) } ).init();
+
+		expect( entry( document ) ).toBeNull();
+		expect( document.querySelector( '.citizen-page-languages--collapsed' ) ).toBeNull();
 	} );
 
 	it( 'expands its own menu in place instead of folding the card', () => {

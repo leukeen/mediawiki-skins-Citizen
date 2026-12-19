@@ -106,7 +106,9 @@
 	display: none;
 
 	@media ( max-width: @max-width-breakpoint-mobile ) {
-		.citizen-menu__card & {
+		// 只在吸顶栏布局里有这一行。其余 header 位置栏上还留着语言按钮，
+		// 再出一行就是把同一个菜单开了两个入口（pageTools.js 用同一个前提）。
+		:root.citizen-header-position-mobile-top .citizen-menu__card & {
 			display: list-item;
 		}
 

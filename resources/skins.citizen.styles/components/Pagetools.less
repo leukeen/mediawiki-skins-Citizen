@@ -161,10 +161,13 @@
 			position: relative;
 			right: auto;
 			bottom: auto;
-			height: auto;
-			max-inline-size: none;
 			flex-wrap: wrap;
 			justify-content: flex-end;
+			max-inline-size: none;
+			height: auto;
+			// 首页没有标题可挨，页头那一行是居中的，栏会跟着居中；卡片贴着它就
+			// 挂出了视口左边。自动外边距把栏推回右端，与有标题的页面同一个位置。
+			margin-inline-start: auto;
 			background: none;
 			border: 0;
 			border-radius: 0;

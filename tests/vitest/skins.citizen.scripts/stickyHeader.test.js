@@ -477,4 +477,121 @@ describe( 'StickyHeader', () => {
 			expect( icon.classList.contains( 'mw-ui-icon-wikimedia-edit' ) ).toBe( false );
 		} );
 	} );
+
+	describe( 'dropdown clip hold', () => {
+		const HELD_CLASS = 'citizen-sticky-header--dropdown-held';
+		let slot;
+		let container;
+		let stickyEl;
+
+		beforeEach( () => {
+			document.body.innerHTML = `
+				<div class="citizen-sticky-header-container">
+					<div id="citizen-sticky-header">
+						<div class="citizen-sticky-header-dropdown-container">
+							<div id="citizen-sticky-header-more"></div>
+						</div>
+					</div>
+				</div>
+			`;
+			slot = document.querySelector( '.citizen-sticky-header-container' );
+			container = document.getElementById( 'citizen-sticky-header-more' );
+			stickyEl = document.getElementById( 'citizen-sticky-header' );
+		} );
+
+		/**
+		 * Append an open sticky dropdown <details> with a summary.
+		 *
+		 * @param {HTMLElement} parent
+		 * @return {HTMLDetailsElement}
+		 */
+		function buildOpenDetails( parent ) {
+			const details = document.createElement( 'details' );
+			details.className = 'citizen-dropdown-details';
+			details.setAttribute( 'open', '' );
+			const summary = document.createElement( 'summary' );
+			summary.textContent = 'More';
+			details.appendChild( summary );
+			parent.appendChild( details );
+			return details;
+		}
+
+		it( 'should hold the slot clip when a sticky summary is clicked shut', () => {
+			const header = createStickyHeader( stickyEl );
+			const details = buildOpenDetails( container );
+
+			header.handleDropdownClick( { target: details.querySelector( 'summary' ) } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+		} );
+
+		it( 'should hold the slot clip when the click lands outside the open details', () => {
+			const header = createStickyHeader( stickyEl );
+			buildOpenDetails( container );
+			const card = document.createElement( 'div' );
+			card.className = 'citizen-menu__card';
+			container.appendChild( card );
+
+			header.handleDropdownClick( { target: card } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+		} );
+
+		it( 'should leave the slot alone when a closed summary is clicked open', () => {
+			const header = createStickyHeader( stickyEl );
+			const details = buildOpenDetails( container );
+			details.removeAttribute( 'open' );
+
+			header.handleDropdownClick( { target: details.querySelector( 'summary' ) } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+		} );
+
+		it( 'should hold the slot clip when a sticky dropdown reports it closed', () => {
+			const header = createStickyHeader( stickyEl );
+			const details = buildOpenDetails( container );
+
+			header.handleDropdownToggle( { target: details, newState: 'closed' } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+		} );
+
+		it( 'should leave the slot alone for dropdowns outside the sticky header', () => {
+			const header = createStickyHeader( stickyEl );
+			const details = document.createElement( 'details' );
+			document.body.appendChild( details );
+
+			header.handleDropdownToggle( { target: details, newState: 'closed' } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+		} );
+
+		it( 'should release the hold only when the card finishes folding', () => {
+			vi.useFakeTimers();
+			const header = createStickyHeader( stickyEl );
+			const card = document.createElement( 'div' );
+			card.className = 'citizen-menu__card';
+
+			header.holdSlot();
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+
+			header.handleCardTransitionEnd( { target: card, propertyName: 'transform' } );
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+
+			header.handleCardTransitionEnd( { target: card, propertyName: 'clip-path' } );
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+			vi.useRealTimers();
+		} );
+
+		it( 'should release the hold when no transition arrives', () => {
+			vi.useFakeTimers();
+			const header = createStickyHeader( stickyEl );
+
+			header.holdSlot();
+			vi.advanceTimersByTime( 400 );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+			vi.useRealTimers();
+		} );
+	} );
 } );

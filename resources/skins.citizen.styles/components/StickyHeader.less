@@ -18,7 +18,10 @@
 	border-bottom: var( --border-base );
 
 	// Need a separate background because backdrop-filter
-	// will apply to all elements inside the sticky header
+	// will apply to all elements inside the sticky header.
+	// It rides inside the bar and travels with it — the part above the
+	// viewport is clipped by the viewport, so the slot stays bare while the
+	// bar is away (doc 6.13).
 	&-background {
 		position: absolute;
 		inset: 0;
@@ -62,8 +65,10 @@
 				pointer-events: none;
 				transform: none;
 
-				// 下拉卡片从栏底展开，需要逃出槽外。
-				&:has( .citizen-dropdown-details[ open ] ) {
+				// 下拉卡片从栏底展开，要逃出槽外；收起时脚本按住裁切，
+				// 等卡片折叠播完再收回（文档 6.13）。
+				&:has( .citizen-dropdown-details[ open ] ),
+				&.citizen-sticky-header--dropdown-held {
 					overflow: visible;
 				}
 
@@ -73,9 +78,11 @@
 				}
 
 				// 内容默认停在槽底（整块被裁掉），下滚时滑回槽里（0）。
+				// translate3d 而非 translateY：与上游宽屏同一个写法，滑行途中
+				// 与停稳后走同一条合成路径，文字不会在到位那一刻换一次渲染。
 				.citizen-sticky-header {
 					pointer-events: auto;
-					transform: translateY( var( --sticky-slot-block-size ) );
+					transform: translate3d( 0, var( --sticky-slot-block-size ), 0 );
 					// 曲线在 features.less 里声明（要压过那边的方向例外，必须同处声明）。
 					transition-duration: var( --transition-duration-medium );
 					transition-property: transform;

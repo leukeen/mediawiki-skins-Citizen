@@ -81,18 +81,14 @@
 			// ToC 与操作栏仍按上游在收起时切 ease-in。
 			.citizen-toc,
 			.citizen-page-actions {
+				pointer-events: none;
+				opacity: 0;
+				transform: translate3d( 0, var( --header-offset-block-end ), 0 );
 				transition-timing-function: var( --transition-timing-function-ease-in );
 			}
 
 			.citizen-header {
 				transform: translate3d( 0, 100%, 0 );
-			}
-
-			.citizen-toc,
-			.citizen-page-actions {
-				pointer-events: none;
-				opacity: 0;
-				transform: translate3d( 0, var( --header-offset-block-end ), 0 );
 			}
 
 			&.citizen-sticky-header-visible {
@@ -123,7 +119,8 @@
 			transform: none;
 
 			.citizen-sticky-header {
-				transform: none;
+				// 到位也用 translate3d，滑行与停稳走同一条合成路径。
+				transform: translate3d( 0, 0, 0 );
 			}
 		}
 
@@ -136,7 +133,7 @@
 			.citizen-sticky-header {
 				// 退到槽底，与隐藏态同值，中途不跳。速度与曲线都跟入场一致：
 				// 槽比导航条低一级，栏是滑到导航条背后去的，不需要抢先。
-				transform: translateY( var( --sticky-slot-block-size ) );
+				transform: translate3d( 0, var( --sticky-slot-block-size ), 0 );
 			}
 		}
 
@@ -146,7 +143,8 @@
 			visibility: visible;
 
 			.citizen-sticky-header {
-				transform: none;
+				// 同 down：保持合成路径，到位不切换。
+				transform: translate3d( 0, 0, 0 );
 			}
 		}
 	}

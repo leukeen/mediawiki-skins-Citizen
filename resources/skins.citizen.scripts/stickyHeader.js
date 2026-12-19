@@ -1,6 +1,10 @@
 const
 	STICKY_HEADER_ID = 'citizen-sticky-header',
 	STICKY_HEADER_VISIBLE_CLASS = 'citizen-sticky-header-visible',
+	// Set on the slot while a dropdown card is folding, so the clip stays open.
+	DROPDOWN_HELD_CLASS = 'citizen-sticky-header--dropdown-held',
+	// Fallback for a card that closes without reporting a transition.
+	DROPDOWN_HELD_TIMEOUT = 400,
 	// Kept in step with @max-width-breakpoint-tablet, which is core's
 	// @min-width-breakpoint-desktop less the 0.02px it reserves for the seam.
 	MOBILE_QUERY = '( max-width: 1119.98px )';
@@ -91,7 +95,12 @@ class StickyHeader {
 		this.dropdownsBuilt = false;
 		this.dropdownsDirty = false;
 		this.lastHeight = null;
+		this.slot = null;
+		this.slotTimer = null;
 		this.handleClick = this.handleClick.bind( this );
+		this.handleDropdownClick = this.handleDropdownClick.bind( this );
+		this.handleDropdownToggle = this.handleDropdownToggle.bind( this );
+		this.handleCardTransitionEnd = this.handleCardTransitionEnd.bind( this );
 	}
 
 	/**
@@ -144,6 +153,95 @@ class StickyHeader {
 	}
 
 	/**
+	 * Hold the slot's clip before a click closes an open dropdown.
+	 *
+	 * On narrow screens the bar sits in a clipping slot that the open menu has
+	 * widened, so the moment `[open]` is dropped the slot clips again — and it
+	 * does so before the card can fold. The click is the last moment the state
+	 * is still `open`, so the hold is taken here; the card's own
+	 * `transitionend` releases it. Doc 6.13.
+	 *
+	 * @param {MouseEvent} event
+	 */
+	handleDropdownClick( event ) {
+		const container = event.target.closest?.( '.citizen-sticky-header-dropdown-container' );
+		if ( !container ) {
+			return;
+		}
+		const openDetails = container.querySelector( 'details[open]' );
+		if ( !openDetails ) {
+			return;
+		}
+		// Either the open summary is toggled shut, or the click lands outside
+		// the open <details> (the card is its sibling) and closes it.
+		if (
+			openDetails.querySelector( 'summary' )?.contains( event.target ) ||
+			!openDetails.contains( event.target )
+		) {
+			this.holdSlot();
+		}
+	}
+
+	/**
+	 * Hold the slot's clip when a dropdown closes by any other route.
+	 *
+	 * `toggle` does not bubble and lands one frame after the state changed, so
+	 * it only backs up the click above for closures that bypass it — a
+	 * `details.open` write from a gadget, for instance. `beforetoggle` would be
+	 * earlier, but Chromium no longer dispatches it here.
+	 *
+	 * @param {Event & { newState?: string }} event
+	 */
+	handleDropdownToggle( event ) {
+		if (
+			event.newState !== 'closed' ||
+			!event.target.closest?.( '.citizen-sticky-header-dropdown-container' )
+		) {
+			return;
+		}
+		this.holdSlot();
+	}
+
+	/**
+	 * Release the hold when a dropdown card reports the end of its fold.
+	 *
+	 * @param {TransitionEvent} event
+	 */
+	handleCardTransitionEnd( event ) {
+		if (
+			event.propertyName === 'clip-path' &&
+			event.target.classList?.contains( 'citizen-menu__card' )
+		) {
+			this.releaseSlot();
+		}
+	}
+
+	/**
+	 * Open the slot's clip until the closing card has finished folding.
+	 */
+	holdSlot() {
+		const slot = this.stickyHeaderElement.closest( '.citizen-sticky-header-container' );
+		if ( !slot ) {
+			return;
+		}
+		this.slot = slot;
+		clearTimeout( this.slotTimer );
+		slot.classList.add( DROPDOWN_HELD_CLASS );
+		this.slotTimer = this.window.setTimeout( () => this.releaseSlot(), DROPDOWN_HELD_TIMEOUT );
+	}
+
+	/**
+	 * Hand the clip back to the slot.
+	 */
+	releaseSlot() {
+		clearTimeout( this.slotTimer );
+		if ( this.slot ) {
+			this.slot.classList.remove( DROPDOWN_HELD_CLASS );
+			this.slot = null;
+		}
+	}
+
+	/**
 	 * Bind event listeners to sticky header.
 	 */
 	bind() {
@@ -170,6 +268,7 @@ class StickyHeader {
 		// Scrolling away dismisses the cloned menus; closing the <details>
 		// unbinds their window listeners via the toggle handler.
 		this.cloneDropdowns.forEach( ( dropdown ) => dropdown.dismiss() );
+		this.releaseSlot();
 		this.document.body.classList.remove( STICKY_HEADER_VISIBLE_CLASS );
 		this.unbind();
 	}
@@ -309,6 +408,13 @@ class StickyHeader {
 		this.initFakeButtons();
 		this.updateEditIcon();
 		this.initDropdowns();
+		// `toggle` does not bubble, so it is caught on the way down.
+		const slot = this.stickyHeaderElement.closest( '.citizen-sticky-header-container' );
+		if ( slot ) {
+			slot.addEventListener( 'click', this.handleDropdownClick );
+			slot.addEventListener( 'toggle', this.handleDropdownToggle, true );
+			slot.addEventListener( 'transitionend', this.handleCardTransitionEnd );
+		}
 		// Pre-measure at idle: the hidden bar is laid out and measurable,
 		// and the tree-wide recalc of the first variable write happens off
 		// the scroll path.

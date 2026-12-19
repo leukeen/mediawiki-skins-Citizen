@@ -119,34 +119,43 @@
 			transform: none;
 
 			.citizen-sticky-header {
-				// 到位也用 translate3d，滑行与停稳走同一条合成路径。
-				transform: translate3d( 0, 0, 0 );
+				// 停稳必须是 `none`，不能写成 translate3d(0,0,0)：栏里有下拉
+				// 卡片，那层全屏蒙层是 fixed，只要栏上还挂着任何 transform，
+				// 蒙层就会被关进栏里、只剩栏内一条发暗。
+				translate: none;
 			}
 		}
 
 		&.citizen-header-position-mobile-top .citizen-scroll--up.citizen-sticky-header-visible .citizen-sticky-header-container {
 			// 退场即等同上游的隐藏态：`visibility` 是离散过渡，走完过渡才切断，
-			// 动画照旧；顺带让被裁掉的按钮不可聚焦，卡片也不会从槽底露出来。
+			// 退场动画照旧；顺带让被裁掉的按钮不可聚焦。
 			visibility: hidden;
 			transform: none;
 
 			.citizen-sticky-header {
 				// 退到槽底，与隐藏态同值，中途不跳。速度与曲线都跟入场一致：
 				// 槽比导航条低一级，栏是滑到导航条背后去的，不需要抢先。
-				transform: translate3d( 0, var( --sticky-slot-block-size ), 0 );
+				translate: 0 var( --sticky-slot-block-size );
 			}
 		}
 
 		// 旋转屏幕等场景只加了 visible、没加方向类，上游此时按 `transform: none`
 		// 把栏显示在导航条下方；这里保持同样语义——内容停在槽内，不留一格空槽。
-		&.citizen-header-position-mobile-top.citizen-sticky-header-visible:not( .citizen-scroll--down ):not( .citizen-scroll--up ) .citizen-sticky-header-container {
+		// `visible` 与方向类都在 <body> 上，不能复合进 `:root.…`，否则永不匹配。
+		&.citizen-header-position-mobile-top .citizen-sticky-header-visible:not( .citizen-scroll--down ):not( .citizen-scroll--up ) .citizen-sticky-header-container {
 			visibility: visible;
 
 			.citizen-sticky-header {
-				// 同 down：保持合成路径，到位不切换。
-				transform: translate3d( 0, 0, 0 );
+				// 同 down：停在原位，且同样是 `none`，理由同 down 那条。
+				translate: none;
 			}
 		}
+
+		// 这里曾有第三条：up 态被 held 时把栏拨回 `translate: none` 并停掉过渡，
+		// 为的是让卡片那层 fixed 蒙层不被关进 57px 的栏里（文档 8.9）。但那等于
+		// 拿位移去迁就蒙层：只要 held 在上滑途中被挂上一次，退场就被切成两段
+		// （瞬移回槽内，再一次滑出），也就是「退场慢半拍」。现在蒙层由
+		// StickyHeader.less 在 up 态直接关掉，栏只管按方向走。
 	}
 }
 

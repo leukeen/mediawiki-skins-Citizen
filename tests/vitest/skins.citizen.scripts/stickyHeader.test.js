@@ -497,6 +497,8 @@ describe( 'StickyHeader', () => {
 			slot = document.querySelector( '.citizen-sticky-header-container' );
 			container = document.getElementById( 'citizen-sticky-header-more' );
 			stickyEl = document.getElementById( 'citizen-sticky-header' );
+			// The hold only applies while the bar is on screen.
+			document.body.classList.add( 'citizen-sticky-header-visible' );
 		} );
 
 		/**
@@ -525,7 +527,7 @@ describe( 'StickyHeader', () => {
 			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
 		} );
 
-		it( 'should hold the slot clip when the click lands outside the open details', () => {
+		it( 'should hold the slot clip when a link in the card is clicked', () => {
 			const header = createStickyHeader( stickyEl );
 			buildOpenDetails( container );
 			const card = document.createElement( 'div' );
@@ -537,14 +539,53 @@ describe( 'StickyHeader', () => {
 			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
 		} );
 
-		it( 'should leave the slot alone when a closed summary is clicked open', () => {
+		it( 'should leave the slot alone when the bar is off screen', () => {
 			const header = createStickyHeader( stickyEl );
 			const details = buildOpenDetails( container );
-			details.removeAttribute( 'open' );
+			document.body.classList.remove( 'citizen-sticky-header-visible' );
 
 			header.handleDropdownClick( { target: details.querySelector( 'summary' ) } );
 
 			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+		} );
+
+		it( 'should hold the slot clip when the click lands on the page outside the bar', () => {
+			const header = createStickyHeader( stickyEl );
+			buildOpenDetails( container );
+
+			header.handleDropdownClick( { target: document.body } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+		} );
+
+		it( 'should not touch the slot when the press lands inside the card', () => {
+			const header = createStickyHeader( stickyEl );
+			const details = buildOpenDetails( container );
+			const row = document.createElement( 'div' );
+			details.appendChild( row );
+
+			header.handleDropdownClick( { target: row, type: 'mousedown' } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+		} );
+
+		it( 'should hold the slot clip as soon as a press lands outside the card', () => {
+			const header = createStickyHeader( stickyEl );
+			buildOpenDetails( container );
+
+			header.handleDropdownClick( { target: document.body, type: 'mousedown' } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+		} );
+
+		it( 'should keep the hold when the menu closed before the listener ran', () => {
+			const header = createStickyHeader( stickyEl );
+			const details = buildOpenDetails( container );
+			details.open = false;
+
+			header.handleDropdownClick( { target: document.body, type: 'mousedown' } );
+
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
 		} );
 
 		it( 'should hold the slot clip when a sticky dropdown reports it closed', () => {
@@ -571,6 +612,7 @@ describe( 'StickyHeader', () => {
 			const header = createStickyHeader( stickyEl );
 			const card = document.createElement( 'div' );
 			card.className = 'citizen-menu__card';
+			container.appendChild( card );
 
 			header.holdSlot();
 			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
@@ -591,6 +633,60 @@ describe( 'StickyHeader', () => {
 			vi.advanceTimersByTime( 400 );
 
 			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+			vi.useRealTimers();
+		} );
+
+		it( 'should keep the slot open for the length of the fold, not a fixed 400ms', () => {
+			vi.useFakeTimers();
+			const header = createStickyHeader( stickyEl );
+			const details = buildOpenDetails( container );
+			details.open = false;
+			const card = document.createElement( 'div' );
+			card.className = 'citizen-menu__card';
+			container.appendChild( card );
+			const styles = vi.spyOn( window, 'getComputedStyle' )
+				.mockReturnValue( { transitionDuration: '1s' } );
+
+			header.holdSlot();
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+
+			vi.advanceTimersByTime( 900 );
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+
+			vi.advanceTimersByTime( 400 );
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+
+			styles.mockRestore();
+			vi.useRealTimers();
+		} );
+
+		it( 'should not hold the slot when the bar is off screen', () => {
+			const header = createStickyHeader( stickyEl );
+			document.body.classList.remove( 'citizen-sticky-header-visible' );
+
+			header.holdSlot();
+
+			// An open slot would let the parked bar show below it.
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+			document.body.classList.add( 'citizen-sticky-header-visible' );
+		} );
+
+		it( 'should keep a fallback armed while a card is still open', () => {
+			vi.useFakeTimers();
+			const header = createStickyHeader( stickyEl );
+			buildOpenDetails( container );
+
+			header.holdSlot();
+			vi.advanceTimersByTime( 400 );
+
+			// Still open: the hold stays, and the timer is re-armed rather than
+			// spent, or a fold that never fires leaves the slot open for good.
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( true );
+
+			container.querySelector( 'details' ).open = false;
+			vi.advanceTimersByTime( 400 );
+			expect( slot.classList.contains( HELD_CLASS ) ).toBe( false );
+
 			vi.useRealTimers();
 		} );
 	} );

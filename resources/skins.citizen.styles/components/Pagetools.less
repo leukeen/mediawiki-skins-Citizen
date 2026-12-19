@@ -98,6 +98,133 @@
 	}
 }
 
+// 本地改动：手机竖屏放不下语言按钮，入口收进「更多」卡片的「查看」分组
+// （pageTools.js 把它插进 #p-views，随 collapse() 一起搬进卡片；宽屏搬回去后藏掉）。
+// 这一行自己是一个下拉：菜单在它下面就地展开，和宽屏上点按钮一样，
+// 只是不再把整个「更多」折起来（文档 6.17）。
+.citizen-menu__languages {
+	display: none;
+
+	@media ( max-width: @max-width-breakpoint-mobile ) {
+		.citizen-menu__card & {
+			display: list-item;
+		}
+
+		// 跟上同一张卡片里的行：那边是 36 高、左右 16、图标与文字间距 12
+		// （`.citizen-menu .mw-list-item a`），照抄才有「同一组里的按钮」的样子。
+		&-toggle {
+			display: flex;
+			gap: var( --space-sm );
+			align-items: center;
+			min-height: 2.25rem;
+			padding: 0 var( --space-md );
+			cursor: pointer;
+			list-style: none;
+			border-radius: var( --border-radius-base );
+
+			&::-webkit-details-marker {
+				display: none;
+			}
+
+			&:hover {
+				background-color: var( --background-color-button-quiet--hover );
+			}
+		}
+
+		// 展开时按钮留在「按下」的底上，和二级那个 summary 用同一组 Codex
+		// quiet 变量（Dropdown.less 的 `[ open ] > .citizen-dropdown-summary`）。
+		& .citizen-dropdown-details[ open ] > &-toggle {
+			background-color: var( --background-color-button-quiet--active );
+		}
+
+		// 这一级不要再出一层全屏蒙层：压暗是手机端点开二级菜单时那一次的事，
+		// 三级自己就长在卡片里，再来一层会把整页盖住、还叠出一层模糊。
+		& .citizen-dropdown-details[ open ]::before {
+			content: none;
+		}
+
+		// 菜单留在流里，别浮出去：外面那层是绝对定位的卡片，收起时靠
+		// clip-path 裁，浮出卡片边界的部分会被一起裁掉；留在流里就由外层
+		// 卡片自然撑高，收起时收缩到零高又不留空位。
+		// 下面那条 `.citizen-page-actions .citizen-menu__card` 也带 :root 前缀
+		// 拼到四层，这里跟它同样的前缀再多一层自己的卡片标识才压得过。
+		:root.citizen-header-position-mobile-top & .citizen-dropdown-details + .citizen-menu__card.citizen-menu__languages-card {
+			position: static;
+			// 收起交给网格行的 0fr → 1fr，不交给 content-visibility：那个属性
+			// 在 allow-discrete 下是半程翻转，内容会在动画播到一半时整体消失。
+			// 网格行是可插值的，收干净、也不带着这一行的高度跳。
+			display: grid;
+			grid-template-rows: 0fr;
+			min-inline-size: 0;
+			max-inline-size: none;
+			// 卡片基态带四周 8px 外边距。页头那份被 `.citizen-page-actions` 的
+			// `margin: 0` 收掉了，吸顶栏那份没有那层包裹，于是左右各缩 8px、
+			// 底下再多 8px —— 语言行就比同组的行窄一圈。这里统一归零，
+			// 行与卡片的间隙只在展开时由 margin-block-start 给。
+			margin: 0;
+			content-visibility: visible;
+			background: transparent;
+			border: 0;
+			box-shadow: none;
+			// clip-path 与 transform 是外层卡片拉开自己用的，两个都不在
+			// transition-property 里，一旦留在这一级就只会在按下那一帧硬跳：
+			// 收起跳回 inset(0 0 100%) 把字一次裁光、只剩空框在收，展开跳成
+			// 全放开、看着只有高度在长。这一级改由网格行裁，把它们钉死。
+			clip-path: none;
+			transform: none;
+			transition-timing-function: var( --transition-timing-function-ease-in );
+			transition-duration: var( --transition-duration-base );
+			transition-property: grid-template-rows, margin-block-start;
+
+			// 网格项默认按内容撑最小尺寸，不清零的话 0fr 也压不下去；
+			// 内容自带的 8px 上下内边距同样会剩在行里，间距改由上边距一处给。
+			// 淡入淡出跟网格行同一个时长，字才跟着卡片一起显隐：只靠裁切会
+			// 变成硬切，只靠淡出又会先于高度收完。
+			> .citizen-menu__card-content {
+				min-block-size: 0;
+				padding-block: 0;
+				overflow: clip;
+				opacity: 0;
+				transition-timing-function: var( --transition-timing-function-ease-in );
+				transition-duration: var( --transition-duration-base );
+				transition-property: opacity;
+			}
+		}
+
+		// 展开：撑到内容高度，间距只在这时候给
+		:root.citizen-header-position-mobile-top & .citizen-dropdown-details[ open ] + .citizen-menu__card.citizen-menu__languages-card {
+			grid-template-rows: 1fr;
+			margin-block-start: var( --space-xs );
+			transition-timing-function: var( --transition-timing-function-ease-out );
+			transition-duration: var( --transition-duration-medium );
+
+			> .citizen-menu__card-content {
+				opacity: 1;
+				transition-timing-function: var( --transition-timing-function-ease-out );
+				transition-duration: var( --transition-duration-medium );
+			}
+		}
+	}
+}
+
+// 让位交给 pageTools.js：collapse() 加类、restore() 去掉，和「查看」里那些 tab
+// 走同一套开关 —— 手机上才看得见它被收走，而不是从首帧起就不存在。
+// 收的是整块，不是一个够不着的外壳：那一行入口早从它的卡片里克隆出去了
+// （pageTools.js 的 ensureLanguagesItem），栏上原件既点不到、也从不打开，
+// 窄屏没有任何一处还读它的高度或宽度 —— 试过直接 display:none，操作栏仍是
+// 40px，撑高度的理由不成立。以前按「宽度归零 + summary 只藏不删」处理，
+// 它却仍是一个 flex 项：父级 `gap` 照给，末尾平白多一道，只能再拿负外边距去
+// 抵，补丁叠补丁。整块收掉，这些都不必存在。跨回桌面断点时由媒体查询还原成
+// 原位按钮；`--collapsed` 类本身也只随窄屏加/摘，双重保证。
+// 类只在脚本跑过之后才存在，所以不必再挂 `.client-js` 守卫。
+@media ( max-width: @max-width-breakpoint-mobile ) {
+	:root.citizen-header-position-mobile-top .citizen-page-actions {
+		.citizen-page-languages--collapsed {
+			display: none;
+		}
+	}
+}
+
 // VE styles shouldn't be core but it is just a few lines :/
 // Both edit tabs go last, in the order $wgVisualEditorTabPosition gave them.
 #ca-ve-edit,
@@ -283,10 +410,11 @@
 		.mixin-citizen-card-expand( down );
 	}
 
-	// 本地改动：语言按钮不是最右那一个，右缘再让出 2×space-xxl 才落在页头
-	// 左缘上。必须挂在 .citizen-page-actions 下：吸顶栏有同名容器。
+	// 本地改动：窄屏语言入口收进「更多」，按钮让出宽度、排到最后，卡片贴栏右缘
+	// 展开（原本按钮不是最右那个，右缘要再让出 2×space-xxl 才落在页头左缘上）。
+	// 必须挂在 .citizen-page-actions 下：吸顶栏有同名容器。
 	:root.citizen-header-position-mobile-top .citizen-page-actions .citizen-page-languages .citizen-menu__card {
-		inset-inline-end: calc( var( --space-xxl ) * 2 );
+		inset-inline-end: 0;
 	}
 
 	// ...and autohide must not take it back: a transformed ancestor is the

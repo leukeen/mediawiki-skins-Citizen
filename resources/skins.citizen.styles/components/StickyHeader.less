@@ -65,28 +65,52 @@
 				pointer-events: none;
 				transform: none;
 
-				// 下拉卡片从栏底展开，要逃出槽外；收起时脚本按住裁切，
-				// 等卡片折叠播完再收回（文档 6.13）。
-				&:has( .citizen-dropdown-details[ open ] ),
-				&.citizen-sticky-header--dropdown-held {
-					overflow: visible;
-				}
-
 				// 与导航条同高，交接时内容不跳。
 				.citizen-sticky-header-inner {
 					min-height: var( --header-size );
 				}
 
+				// 语言按钮只在手机断点由「更多」卡片里的那一行接手，这里必须
+				// 跟页头那颗按钮同阈值。写成无条件会被外层 tablet 查询兜住，
+				// 变成 1119.98 以下整段消失 —— 平板宽度那颗按钮本来就放得下。
+				@media ( max-width: @max-width-breakpoint-mobile ) {
+					.citizen-sticky-header-dropdown-container .citizen-page-languages {
+						display: none;
+					}
+				}
+
 				// 内容默认停在槽底（整块被裁掉），下滚时滑回槽里（0）。
-				// translate3d 而非 translateY：与上游宽屏同一个写法，滑行途中
-				// 与停稳后走同一条合成路径，文字不会在到位那一刻换一次渲染。
+				// 用独立的 `translate` 而不是 `transform`：栏里有下拉卡片，它那层
+				// 全屏蒙层是 fixed，任何非 none 的 transform 都会把栏变成蒙层的
+				// 包含块，蒙层就只剩栏内那一条。`translate` 停稳时能写回 `none`
+				// （见 features.less），滑行照样是合成层位移，文字不会在到位那一
+				// 刻换一次渲染。
 				.citizen-sticky-header {
 					pointer-events: auto;
-					transform: translate3d( 0, var( --sticky-slot-block-size ), 0 );
+					translate: 0 var( --sticky-slot-block-size );
 					// 曲线在 features.less 里声明（要压过那边的方向例外，必须同处声明）。
 					transition-duration: var( --transition-duration-medium );
-					transition-property: transform;
+					transition-property: translate;
 				}
+			}
+
+			// 卡片展开、以及脚本在折叠期间按住的那一小段，槽要让开裁切，卡片才能
+			// 从栏底长出来（文档 6.13）。上滑退场时不放：栏这时正带着 translate
+			// 往槽外走，一放开裁切它就整块露在页面上，也就是「蒙版消失」。
+			// 方向类挂在 body 上，`:root` 只能写在链首，所以这条不能放进块内。
+			:root.citizen-header-position-mobile-top body:not( .citizen-scroll--up ) &:has( .citizen-dropdown-details[ open ] ),
+			:root.citizen-header-position-mobile-top body:not( .citizen-scroll--up ) &.citizen-sticky-header--dropdown-held {
+				overflow: visible;
+			}
+
+			// 上滑退场期间栏正带着 translate 往外走，卡片那层 fixed 蒙层会被
+			// 困成栏高的一条，页面其余部分不变暗。这个状态只持续到槽整体隐去，
+			// 用户正在把栏推出屏幕，蒙层本来也没有意义 —— 直接关掉，而不是把
+			// 栏的位移拨回槽内去迁就它（features.less 里那条因此取消）。
+			// 必须写在 mobile-top 块外：块内 `&` 已带 `:root` 前缀，再前置一次
+			// 会编译成 `.citizen-sticky-header-container :root…`，永不匹配。
+			:root.citizen-header-position-mobile-top .citizen-scroll--up & .citizen-sticky-header-dropdown-container .citizen-dropdown-details[ open ]::before {
+				display: none;
 			}
 		}
 
@@ -134,11 +158,20 @@
 			}
 		}
 
-		// 本地改动：手机竖屏连语言入口也收掉，只留「更多」。
+		// 本地改动：手机竖屏把语言入口收进「更多」，按钮整块让位——宽度归零、
+		// 排在「更多」之后，卡片从栏右端展开。summary 只藏不删，它撑着高度，
+		// 卡片才知道从栏底开始。只在有脚本时动：JS 挂了入口没人放，按钮得留着。
 		@media ( max-width: @max-width-breakpoint-mobile ) {
-			:root.citizen-header-position-mobile-top & {
+			:root.citizen-header-position-mobile-top.client-js & {
 				> #citizen-sticky-header-languages {
-					display: none;
+					order: 1;
+					inline-size: 0;
+					min-inline-size: 0;
+
+					.citizen-dropdown-summary {
+						visibility: hidden;
+						pointer-events: none;
+					}
 				}
 			}
 		}
@@ -257,6 +290,12 @@
 			right: calc( var( --space-xs ) * -1 );
 			max-width: 80vw;
 			max-height: 60vh;
+			// Keep the fold inside `clip-path` alone: a discrete property flipping
+			// mid-transition, or paint containment recomputed against an animating
+			// clip, drops the whole card for a frame. Doc 8.8.
+			contain: layout style;
+			content-visibility: visible;
+			transition-property: clip-path, transform;
 			.mixin-citizen-card-expand( down );
 
 			&-content {

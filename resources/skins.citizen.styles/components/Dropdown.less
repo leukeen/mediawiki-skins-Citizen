@@ -154,7 +154,9 @@
 
 @media ( max-width: @max-width-breakpoint-tablet ) {
 	// HACK: Disable page from scolling when a dropdown menu is opened
-	body:has( .citizen-dropdown-details[ open ] ) {
+	// 上滑退场期间不锁：栏正带着卡片离开视口，锁住反而会把页面卡死在半路
+	// —— 卡片还 open，槽却已经隐去，滚也滚不动、滑也滑不回来。
+	body:has( .citizen-dropdown-details[ open ] ):not( .citizen-scroll--up ) {
 		overflow: hidden;
 	}
 }

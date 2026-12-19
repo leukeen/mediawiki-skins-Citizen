@@ -45,6 +45,8 @@ const CACHED_BAR = `
 function makeWindow( matches ) {
 	return {
 		matchMedia: () => ( { matches, addEventListener: () => {} } ),
+		setTimeout: ( fn, ms ) => setTimeout( fn, ms ),
+		clearTimeout: ( id ) => clearTimeout( id ),
 		MutationObserver: class {
 			observe() {}
 			disconnect() {}
@@ -243,5 +245,166 @@ describe( 'pageTools', () => {
 
 		expect( () => tools.init() ).not.toThrow();
 		expect( barIds() ).toEqual( [ 'p-views', 'p-associated-pages', 'citizen-page-more-dropdown' ] );
+	} );
+} );
+
+describe( 'languages shortcut', () => {
+	const LANGUAGES = `
+		<div class="citizen-page-languages citizen-page-actions__item citizen-dropdown">
+			<details class="citizen-dropdown-details">
+				<summary class="citizen-dropdown-summary cdx-button" title="更多语言"><span class="citizen-ui-icon mw-ui-icon-wikimedia-language"></span><span>更多语言</span></summary>
+			</details>
+			<div class="citizen-menu__card"><div class="citizen-menu__card-content"><div class="citizen-menu__heading">语言变体</div><ul><li><a href="#zh-mo">中文（澳門）</a></li></ul></div></div>
+		</div>`;
+	const MORE_DETAILS = `
+		<div id="citizen-page-more-dropdown" class="citizen-dropdown">
+			<details class="citizen-dropdown-details">
+				<summary class="citizen-dropdown-summary cdx-button">More</summary>
+			</details>
+			<div id="citizen-page-actions-more__card" class="citizen-menu__card">
+				<div class="citizen-menu__card-content">
+					<nav id="p-cactions"><ul class="citizen-menu__content-list"><li id="ca-move"></li></ul></nav>
+				</div>
+			</div>
+		</div>`;
+
+	const fill = ( extra = LANGUAGES ) => {
+		document.body.innerHTML = `
+			<div class="citizen-page-actions">
+				<div class="citizen-page-actions__tabs">${ TABS }</div>${ MORE_DETAILS }${ extra }
+			</div>`;
+	};
+	const entry = ( scope ) => scope.querySelector( '.citizen-menu__languages' );
+
+	it( 'files the row first among the views', () => {
+		fill();
+		createPageTools( { document, window: makeWindow( false ) } ).init();
+
+		const list = document.querySelector( '#p-views .citizen-menu__content-list' );
+		const row = entry( list );
+
+		expect( row ).not.toBeNull();
+		expect( list.firstElementChild ).toBe( row );
+	} );
+
+	it( 'borrows the label and icon from the button', () => {
+		fill();
+		createPageTools( { document, window: makeWindow( false ) } ).init();
+
+		const toggle = entry( document ).querySelector( '.citizen-menu__languages-toggle' );
+
+		expect( toggle.textContent.trim() ).toBe( '更多语言' );
+		expect( toggle.querySelector( '.citizen-ui-icon' ) ).not.toBeNull();
+	} );
+
+	it( 'carries the button\'s own menu, minus the ids', () => {
+		fill();
+		createPageTools( { document, window: makeWindow( false ) } ).init();
+
+		const row = entry( document );
+
+		// The card has to sit right after the details: that pair is the unit
+		// Dropdown.less animates.
+		expect( row.querySelector( 'details' ).nextElementSibling.matches( '.citizen-menu__card' ) )
+			.toBe( true );
+		expect( row.querySelector( '.citizen-menu__card' ).innerHTML )
+			.toContain( '中文（澳門）' );
+		// The heading comes along: it says what the rows below are, and keeps
+		// a second group from the same card from bleeding into this one.
+		expect( row.querySelector( '.citizen-menu__heading' ).textContent.trim() )
+			.toBe( '语言变体' );
+		expect( row.querySelectorAll( '.citizen-menu__card [id]' ) ).toHaveLength( 0 );
+		// The original card keeps its ids; the copy must not steal them.
+		expect( document.querySelectorAll( '#citizen-page-languages-dropdown' ) ).toHaveLength( 0 );
+	} );
+
+	it( 'rides into the card with the rest of the group, same order', () => {
+		fill();
+		createPageTools( { document, window: makeWindow( true ) } ).init();
+
+		const row = entry( card() );
+
+		expect( row ).not.toBeNull();
+		expect( card().querySelector( '.citizen-menu__content-list' ).firstElementChild ).toBe( row );
+	} );
+
+	it( 'sinks the bar\'s own button below tablet and brings it back above', () => {
+		fill();
+		const query = { matches: true, addEventListener: () => {} };
+		const tools = createPageTools( {
+			document,
+			window: { matchMedia: () => query, MutationObserver: class {
+				observe() {}
+			} }
+		} );
+		tools.init();
+
+		const portlet = document.querySelector( '.citizen-page-actions > .citizen-page-languages' );
+		expect( portlet.classList.contains( 'citizen-page-languages--collapsed' ) ).toBe( true );
+
+		query.matches = false;
+		tools.sync();
+
+		expect( portlet.classList.contains( 'citizen-page-languages--collapsed' ) ).toBe( false );
+	} );
+
+	it( 'adds nothing on a page with no languages button', () => {
+		fill( '' );
+		createPageTools( { document, window: makeWindow( true ) } ).init();
+
+		expect( entry( document ) ).toBeNull();
+	} );
+
+	it( 'expands its own menu in place instead of folding the card', () => {
+		fill();
+		createPageTools( { document, window: makeWindow( true ) } ).init();
+		const overflow = document.querySelector( '#citizen-page-more-dropdown details' );
+		const nested = entry( card() ).querySelector( 'details' );
+		overflow.open = true;
+
+		// Opening the row is the browser's own toggle, so the only thing that
+		// could fold the card is a handler of ours — none may fire.
+		nested.open = true;
+		entry( card() ).querySelector( '.citizen-menu__languages-toggle' )
+			.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
+
+		expect( nested.open ).toBe( true );
+		expect( overflow.open ).toBe( true );
+	} );
+
+	it( 'closes the row menu when the press lands outside it', () => {
+		fill();
+		createPageTools( { document, window: makeWindow( true ) } ).init();
+		const nested = entry( card() ).querySelector( 'details' );
+		nested.open = true;
+
+		document.body.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
+
+		expect( nested.open ).toBe( false );
+	} );
+
+	it( 'holds the row menu open while the card it lives in is still folding', () => {
+		fill();
+		createPageTools( { document, window: makeWindow( true ) } ).init();
+		const overflow = document.querySelector( '#citizen-page-more-dropdown details' );
+		const cardEl = document.querySelector( '#citizen-page-actions-more__card' );
+		const nested = entry( card() ).querySelector( 'details' );
+		overflow.open = true;
+		nested.open = true;
+
+		// 卡片外按下：卡片开始收，里面的行先不动，否则下面的行会在卡片还站着
+		// 的时候整片跳上去，看起来像关了两次。
+		document.body.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
+		expect( nested.open ).toBe( true );
+
+		overflow.open = false;
+		overflow.dispatchEvent( new Event( 'toggle' ) );
+		expect( nested.open ).toBe( true );
+
+		const folded = new Event( 'transitionend', { bubbles: true } );
+		Object.defineProperty( folded, 'propertyName', { value: 'clip-path' } );
+		cardEl.dispatchEvent( folded );
+
+		expect( nested.open ).toBe( false );
 	} );
 } );

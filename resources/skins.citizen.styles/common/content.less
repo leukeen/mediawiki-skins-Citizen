@@ -38,10 +38,10 @@
 		margin-top: calc( var( --space-xl ) * 2 );
 
 		&-inner {
-			// 本地改动：行内对齐交给 .citizen-page-actions 的 auto 外边距。
-			// 上游在这里把整行居中（#1167），那是主页页头压在页面底部、操作栏
-			// 独占一行时的排版；扶正后页头回到文档流，居中会让栏悬在行中间，
-			// 与普通页的右端不一致。
+			// 本地改动：桌面维持上游的居中（#1167）。小屏由下面操作栏的
+			// auto 外边距接管，居中在那种情况下不起作用。
+			justify-content: center;
+
 			@media ( min-width: @min-width-breakpoint-desktop ) {
 				border-top: var( --border-width-base ) solid var( --border-color-base );
 			}
@@ -57,8 +57,16 @@
 		margin-top: var( --space-xl );
 	}
 
-	// 本地改动：不再抹掉操作栏的 auto 外边距——它是把栏推到右端的唯一杠杆。
-	// 上游在这里写 margin-inline-start: 0，配合上一段的居中，主页栏停在行中。
+	.citizen-page-actions {
+		// 本地改动：上游的 auto 外边距只长在小屏的贴底浮条里，扶正时随
+		// 浮条一起被删，主页在小屏就只剩居中。桌面保持上游的居中（#1167），
+		// 小屏把栏推回普通页同一个右端。
+		margin-inline-start: 0;
+
+		@media ( max-width: @max-width-breakpoint-tablet ) {
+			margin-inline-start: auto;
+		}
+	}
 }
 
 // Heading HTML changes

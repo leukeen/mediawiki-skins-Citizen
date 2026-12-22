@@ -131,13 +131,15 @@
 			// 行尾的展开指示。画法与章节箭头同一份配方（mask 叠 currentcolor），
 			// 所以颜色跟着这一行的文字走，深浅主题都不用另配一套资源。这里不要
 			// 那一份的 40px 点击区：整行本身就是按钮，图标只管指方向。
+			// 尺寸取 1em 而不是 --size-icon：跟着这一行自己的字号走，和旁边的
+			// 文字一样大，日后行内字号变它也变，不用再跟着改一处死值。
 			// 暂不并进 mixins.less：那份文件在 resources/ 下，与样式模块不同层，
 			// 资源 url 的解析基准会跟着变；等导航栏的大菜单也要用同一条时再抽。
 			&::after {
 				display: block;
 				flex-shrink: 0;
-				width: var( --size-icon );
-				height: var( --size-icon );
+				width: 1em;
+				height: 1em;
 				margin-inline-start: auto;
 				content: '';
 				background-color: currentcolor;

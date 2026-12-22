@@ -198,6 +198,36 @@ class SkinCitizenTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringNotContainsString( 'citizen-header-position-mobile-', $attrs['class'] );
 	}
 
+	public function testMainPageViewAddsTheMainPageClass(): void {
+		// LFCWiki: the main-page layout keys on this class, emitted only for
+		// isMainPage() views, instead of core's .page-Main_Page.
+		$skin = $this->createSkinForRequest( Title::newMainPage() );
+
+		$attrs = $skin->getHtmlElementAttributes();
+
+		$this->assertStringContainsString( 'citizen-main-page', $attrs['class'] );
+	}
+
+	public function testAPageNamedMainPageDoesNotAddTheMainPageClass(): void {
+		// .page-Main_Page doubles as page-{dbkey}, so a title that happens to be
+		// "Main Page" used to inherit the main-page layout and lose its heading.
+		$skin = $this->createSkinForRequest( Title::newFromText( 'Main Page' ) );
+
+		$attrs = $skin->getHtmlElementAttributes();
+
+		$this->assertStringNotContainsString( 'citizen-main-page', $attrs['class'] );
+	}
+
+	public function testNonViewActionOfTheMainPageDoesNotAddTheClass(): void {
+		// History, edit and the rest still show the heading, so they are not
+		// the main-page view even when the title is.
+		$skin = $this->createSkinForRequest( Title::newMainPage(), [ 'action' => 'history' ] );
+
+		$attrs = $skin->getHtmlElementAttributes();
+
+		$this->assertStringNotContainsString( 'citizen-main-page', $attrs['class'] );
+	}
+
 	/**
 	 * With no slices in resources/compat/, there is no HTML generation to mark —
 	 * unmarked HTML always predates any compat gate.

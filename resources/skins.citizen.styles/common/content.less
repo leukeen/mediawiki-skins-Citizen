@@ -23,7 +23,10 @@
 }
 
 // Main page-specific styles
-.page-Main_Page.action-view {
+// 本地改动：判定用 citizen-main-page（SkinCitizen 按 isMainPage() 输出），
+// 不用 .page-Main_Page——后者是 page-{dbkey} 的通用产物，任何标题为
+// Main Page 的页面都会撞上它并被隐藏标题。
+.citizen-main-page {
 	// Disable sticky header
 	#citizen-page-header-sticky-sentinel {
 		display: none;

@@ -145,6 +145,15 @@ class SkinCitizen extends SkinMustache {
 		}
 		$classes[] = 'citizen-header-position-' . $headerPosition;
 
+		// 本地改动：主页判定专用类。上游的 .page-Main_Page 同时也是
+		// page-{dbkey} 的通用产物，任何标题为 Main Page 的页面都会撞上它，
+		// 标题被误隐藏。这里只按 isMainPage() 输出一个不会重名的标记，
+		// 读取视图才加（编辑视图要看到标题）。
+		$title = $this->getTitle();
+		if ( $title && $title->isMainPage() && $this->getActionName() === 'view' ) {
+			$classes[] = 'citizen-main-page';
+		}
+
 		// Header position (mobile and tablet) — LFCWiki fork.
 		// Upstream emits citizen-header-position-mobile-{top|bottom} from
 		// $wgCitizenHeaderPositionMobile here. This fork drops that config
@@ -209,7 +218,7 @@ class SkinCitizen extends SkinMustache {
 			$parentData['data-portlets-sidebar']
 		);
 
-		// Scope matches the .page-Main_Page.action-view main-page styles.
+		// Scope matches the .citizen-main-page main-page styles.
 		// skin.mustache renders the page header after the content on the main
 		// page so its bottom placement holds from the first streamed paint.
 		$isMainPageView = $title->isMainPage() && $this->getActionName() === 'view';

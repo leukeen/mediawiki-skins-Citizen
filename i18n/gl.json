@@ -221,6 +221,5 @@
 	"citizen-command-palette-queryaction-go-description": "Ir á páxina con este título exacto ou buscar se non hai ningunha",
 	"citizen-command-palette-queryaction-page-edit-description": "Crear ou editar unha páxina",
 	"citizen-config-compat": "Servir estilos de compatibilidade coa caché para o HTML xerado mediante versións anteriores de Citizen",
-	"citizen-config-headerpositionmobile": "Posición da cabeceira do sitio no deseño para móbiles e tabletas (tamaños máis pequenos cá versión de escritorio). Acepta «top» ou «bottom»; calquera outro valor interprétase como «bottom».",
 	"citizen-config-preview": "O interruptor de versión para a canle de vista previa de Citizen. Defíneo no número de versión maior seguinte (actualmente a versión 4) para previsualizala antes do lanzamento; 0 ou calquera outro valor mantén a experiencia estable."
 }

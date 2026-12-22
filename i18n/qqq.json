@@ -243,7 +243,6 @@
 	"citizen-config-enableshare": "Description of the $wgCitizenEnableShare configuration variable, shown on configuration documentation pages.",
 	"citizen-config-globaltoolsportlet": "Description of the $wgCitizenGlobalToolsPortlet configuration variable, shown on configuration documentation pages.",
 	"citizen-config-headerposition": "Description of the $wgCitizenHeaderPosition configuration variable, shown on configuration documentation pages.",
-	"citizen-config-headerpositionmobile": "Description for the {{Help|HeaderPositionMobile}} config option. Used in extension registration metadata.",
 	"citizen-config-manifestoptions": "Description of the $wgCitizenManifestOptions configuration variable, shown on configuration documentation pages.",
 	"citizen-config-overflowinheritedclasses": "Description of the $wgCitizenOverflowInheritedClasses configuration variable, shown on configuration documentation pages.",
 	"citizen-config-overflownowrapclasses": "Description of the $wgCitizenOverflowNowrapClasses configuration variable, shown on configuration documentation pages.",

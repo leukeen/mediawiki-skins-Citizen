@@ -254,7 +254,6 @@
 	"citizen-config-enableshare": "Enable or disable the share button",
 	"citizen-config-globaltoolsportlet": "Name of the sidebar menu to move the site tools into",
 	"citizen-config-headerposition": "Position of the site header on the desktop layout. Accepts 'left', 'right', 'top' or 'bottom'.",
-	"citizen-config-headerpositionmobile": "Position of the site header on the mobile and tablet layout (below the desktop breakpoint). Accepts 'top' or 'bottom'; any other value falls back to 'bottom'.",
 	"citizen-config-manifestoptions": "Options for the web app manifest",
 	"citizen-config-overflowinheritedclasses": "CSS classes kept on the scrollable container when a table or image is wrapped in one",
 	"citizen-config-overflownowrapclasses": "CSS classes that stop an element from being wrapped in a scrollable container",

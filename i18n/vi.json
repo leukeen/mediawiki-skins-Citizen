@@ -222,6 +222,5 @@
 	"citizen-command-palette-queryaction-go-description": "Đi tới trang có tiêu đề chính xác như vậy, hoặc tìm kiếm nếu không tìm thấy.",
 	"citizen-command-palette-queryaction-page-edit-description": "Tạo và sửa trang",
 	"citizen-config-compat": "Cung cấp các kiểu định dạng tương thích với bộ nhớ đệm cho HTML được tạo bởi các phiên bản Citizen trước đó.",
-	"citizen-config-headerpositionmobile": "Vị trí của phần đầu trang trên bố cục dành cho thiết bị di động và máy tính bảng (bên dưới điểm ngắt của máy tính để bàn). Chấp nhận giá trị 'top' hoặc 'bottom'; bất kỳ giá trị nào khác sẽ mặc định là 'bottom'.",
 	"citizen-config-preview": "Công tắc tùy chỉnh theo phiên bản cho kênh xem trước Citizen. Đặt thành số phiên bản phát hành chính sắp tới (hiện tại là 4) để xem trước khi phát hành; 0 hoặc bất kỳ giá trị nào khác sẽ giữ nguyên trải nghiệm phiên bản ổn định."
 }

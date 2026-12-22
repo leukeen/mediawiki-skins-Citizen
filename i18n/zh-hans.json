@@ -246,6 +246,5 @@
 	"citizen-command-palette-queryaction-go-description": "前往标题精确匹配的页面，不存在则搜索",
 	"citizen-command-palette-queryaction-page-edit-description": "创建或编辑页面",
 	"citizen-config-compat": "为旧版Citizen生成的HTML提供缓存兼容样式",
-	"citizen-config-headerpositionmobile": "网站导航栏在手机和平板电脑布局（小于桌面端断点）上的位置。接受“top”或“bottom”，任何其他值均会回退至“bottom”。",
 	"citizen-config-preview": "Citizen预览通道的版本控制开关。设置为即将发布的主版本号（当前为4）可在正式发布前抢先预览，设置为0或任何其他值则继续使用稳定版本。"
 }

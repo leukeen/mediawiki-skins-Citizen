@@ -234,6 +234,5 @@
 	"citizen-command-palette-queryaction-go-description": "Tam olarak bu başlıklı sayfaya git, eğer yoksa ara",
 	"citizen-command-palette-queryaction-page-edit-description": "Sayfa oluştur veya düzenle",
 	"citizen-config-compat": "Önceki Citizen sürümleri tarafından oluşturulan HTML için önbellek uyumluluğu stilleri sun",
-	"citizen-config-headerpositionmobile": "Site üst kısmının mobil ve tablet düzenindeki konumu (masaüstü ekran boyutunun altında). 'top' veya 'bottom' değerlerini kabul eder; diğer tüm değerler 'bottom' olarak ayarlanır.",
 	"citizen-config-preview": "Citizen ön izleme kanalı için sürüm kapsamlı anahtar. Yayınlanmadan önce ön izlemek için yaklaşmakta olan ana sürüm numarasına (şu anda 4) ayarlayın; 0 veya başka bir değer, kararlı deneyimi korur."
 }

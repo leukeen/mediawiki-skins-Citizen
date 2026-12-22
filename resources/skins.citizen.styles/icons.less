@@ -9,3 +9,10 @@
 	-webkit-mask-image: url( assets/images/cdxIconArrowUp.svg );
 	mask-image: url( assets/images/cdxIconArrowUp.svg );
 }
+
+// OOUI bellOutline has no mask in skins.citizen.icons, so Echo's notification
+// bell renders as a solid black square. Mirror the shape from OOUI's 20px icon.
+.mw-ui-icon-bellOutline::before {
+	-webkit-mask-image: url( assets/images/oojsIconBellOutline.svg );
+	mask-image: url( assets/images/oojsIconBellOutline.svg );
+}

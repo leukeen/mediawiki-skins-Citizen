@@ -25,6 +25,11 @@ const
 	],
 	// The phones-only way into the languages menu, filed among the views.
 	LANGUAGES_ITEM_CLASS = 'citizen-menu__languages',
+	// Where that row's menu comes from: the portlet's own card, moved in rather
+	// than copied. Written structurally so it needs no class of its own and no
+	// id — the same lookup works in a test fixture and on a wiki whose portlet
+	// markup a gadget has rewritten.
+	LANGUAGES_CARD_SELECTOR = '.citizen-page-languages .citizen-menu__card',
 	// Worn by the bar's own languages portlet while the row above stands in for
 	// it. Pagetools.less draws nothing for it otherwise.
 	LANGUAGES_COLLAPSED_CLASS = 'citizen-page-languages--collapsed',
@@ -219,10 +224,13 @@ class PageTools {
 		// Sinking it here rather than in a stylesheet is what makes the swap
 		// visible, the same way the views are seen leaving the bar, and it rides
 		// the one switch restore() already owns.
-		// But only if the row is really there: the portlet's menu is not a card on
-		// every wiki, and a bar button that goes away without a stand-in would
-		// leave phones with no way into the languages at all.
-		if ( !this.document.querySelector( `.${ LANGUAGES_ITEM_CLASS }` ) ) {
+		// But only if the row is really there, menu and all: the portlet's menu is
+		// not a card on every wiki, and a bar button that goes away without a
+		// stand-in would leave phones with no way into the languages at all. The
+		// card is moved in here as well as at startup, so a row built on a wide
+		// screen — where the menu had to stay under its button — is filled on the
+		// way down to a phone instead of opening onto nothing.
+		if ( !this.adoptLanguagesCard() ) {
 			return;
 		}
 		this.document
@@ -293,11 +301,17 @@ class PageTools {
 	 *
 	 * The row is a dropdown of its own, so its menu opens under the row the
 	 * same way the button opens it under itself, instead of folding away the
-	 * card it sits in. The menu is a copy of the button's own card, with ids
-	 * dropped — the original stays where it is, and everything inside is plain
-	 * links, so the copy behaves exactly like it. The label and the icon are
-	 * read off the skin's own summary, because asking mw.message() for the
-	 * label comes back empty: that message never reaches script.
+	 * card it sits in. That menu is the button's own card, moved in rather
+	 * than copied — see adoptLanguagesCard().
+	 *
+	 * The summary is built here rather than reused, and that is the one part
+	 * that cannot be shared: the bar's own carries ULS's click handler on the
+	 * node, the language-count badge in its ::after, and the icon-only class
+	 * that hides its label. None of those come off by renaming a class, and a
+	 * click that opens the ULS panel on top of this row's own dropdown is not
+	 * something a stylesheet can fix. The label and the icon are read off it,
+	 * because asking mw.message() for the label comes back empty: that message
+	 * never reaches script.
 	 */
 	ensureLanguagesItem() {
 		// Only the sticky-bar layout takes the languages button off the bar. In
@@ -341,23 +355,57 @@ class PageTools {
 		summary.appendChild( label );
 		details.appendChild( summary );
 
-		const menu = /** @type {HTMLElement} */ ( card.cloneNode( true ) );
-		menu.classList.add( 'citizen-menu__languages-card' );
-		menu.querySelectorAll( '[id]' ).forEach( ( node ) => {
-			node.removeAttribute( 'id' );
-		} );
-		// The heading stays. It names what the rows below are, and because the
-		// card is copied whole, any grouping the button's own menu grows later
-		// arrives with it instead of running into these rows.
-
-		// The card has to sit right after the details — that pair is what
-		// Dropdown.less animates, and keeping it keeps the native slide.
-		item.append( details, menu );
+		// The card keeps its heading: it names what the rows below are, and
+		// because the card is moved whole, any grouping the button's own menu
+		// grows later arrives with it instead of running into these rows.
+		item.append( details );
 		// First in the group. The bar draws the languages button ahead of the
 		// whole tabs strip, so in the card it takes the top of the "views"
 		// section rather than a slot picked by any one neighbour; an empty list
 		// appends, which is the same place.
 		list.insertBefore( item, list.firstElementChild );
+
+		// Only where this row is the way in. On a wide screen the button is
+		// still on the bar, and its menu has to stay under it: moving it here
+		// would leave that button opening nothing, because nothing would hand
+		// it back until the first collapse — restore() returns early while
+		// nothing is collapsed.
+		const query = this.getMobileQuery();
+		if ( query && query.matches ) {
+			this.adoptLanguagesCard();
+		}
+	}
+
+	/**
+	 * Move the portlet's own menu into the row, once.
+	 *
+	 * Moved, not copied, for the reason the class header gives for the views: a
+	 * copy duplicates `citizen-languages__card`, the bar's summary keeps
+	 * pointing `aria-details` at the one the skin is not showing, and ULS keeps
+	 * rewriting that one. One DOM, one target — and the row's own dropdown then
+	 * holds the same links the button does, not a second copy that a new
+	 * language variant would have to be applied to twice.
+	 *
+	 * moveNode() remembers where the card came from, so restore() hands it back
+	 * with everything else it moved. The row is left standing when the card
+	 * leaves: hidden on a wide screen, and the next collapse fills it again.
+	 *
+	 * @return {boolean} Whether the row now holds the menu.
+	 */
+	adoptLanguagesCard() {
+		const row = this.document.querySelector( `.${ LANGUAGES_ITEM_CLASS }` );
+		if ( !row ) {
+			return false;
+		}
+		if ( row.querySelector( '.citizen-menu__card' ) ) {
+			return true;
+		}
+		const card = this.document.querySelector( LANGUAGES_CARD_SELECTOR );
+		if ( !card ) {
+			return false;
+		}
+		this.moveNode( card, row, null );
+		return true;
 	}
 
 	/**

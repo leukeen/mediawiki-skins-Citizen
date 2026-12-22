@@ -304,9 +304,9 @@ describe( 'languages shortcut', () => {
 		expect( toggle.querySelector( '.citizen-ui-icon' ) ).not.toBeNull();
 	} );
 
-	it( 'carries the button\'s own menu, minus the ids', () => {
+	it( 'moves the button\'s own menu into the row, rather than copying it', () => {
 		fill();
-		createPageTools( { document, window: makeWindow( false ) } ).init();
+		createPageTools( { document, window: makeWindow( true ) } ).init();
 
 		const row = entry( document );
 
@@ -320,9 +320,24 @@ describe( 'languages shortcut', () => {
 		// a second group from the same card from bleeding into this one.
 		expect( row.querySelector( '.citizen-menu__heading' ).textContent.trim() )
 			.toBe( '语言变体' );
-		expect( row.querySelectorAll( '.citizen-menu__card [id]' ) ).toHaveLength( 0 );
-		// The original card keeps its ids; the copy must not steal them.
-		expect( document.querySelectorAll( '#citizen-page-languages-dropdown' ) ).toHaveLength( 0 );
+		// One card, not two. A copy would leave `citizen-languages__card` twice in
+		// the document — one of them hidden — and `aria-details`, ULS and any
+		// gadget holding the id would all keep reaching for the hidden one.
+		expect( document.querySelectorAll( '.citizen-menu__card' ) ).toHaveLength( 2 );
+		expect( row.querySelectorAll( '.citizen-menu__card' ) ).toHaveLength( 1 );
+	} );
+
+	it( 'leaves the menu under its button while the bar still draws it', () => {
+		fill();
+		createPageTools( { document, window: makeWindow( false ) } ).init();
+
+		// The row exists at both widths, but only a phone needs it: moving the
+		// card out here would leave the button on the bar opening nothing, since
+		// nothing hands the card back until the first collapse.
+		expect( entry( document ) ).not.toBeNull();
+		expect( entry( document ).querySelector( '.citizen-menu__card' ) ).toBeNull();
+		expect( document.querySelector( '.citizen-page-languages .citizen-menu__card' ) )
+			.not.toBeNull();
 	} );
 
 	it( 'rides into the card with the rest of the group, same order', () => {

@@ -128,15 +128,56 @@
 				display: none;
 			}
 
+			// 行尾的展开指示。画法与章节箭头同一份配方（mask 叠 currentcolor），
+			// 所以颜色跟着这一行的文字走，深浅主题都不用另配一套资源。这里不要
+			// 那一份的 40px 点击区：整行本身就是按钮，图标只管指方向。
+			// 暂不并进 mixins.less：那份文件在 resources/ 下，与样式模块不同层，
+			// 资源 url 的解析基准会跟着变；等导航栏的大菜单也要用同一条时再抽。
+			&::after {
+				display: block;
+				flex-shrink: 0;
+				width: var( --size-icon );
+				height: var( --size-icon );
+				margin-inline-start: auto;
+				content: '';
+				background-color: currentcolor;
+				-webkit-mask-image: url( assets/images/cdxIconCollapse.svg );
+				mask-image: url( assets/images/cdxIconCollapse.svg );
+				-webkit-mask-repeat: no-repeat;
+				mask-repeat: no-repeat;
+				-webkit-mask-position: center;
+				mask-position: center;
+				-webkit-mask-size: contain;
+				mask-size: contain;
+				// 图标画的本身朝上。收起时翻下来指向它下面还没露出来的内容，
+				// 展开后转回去，和章节标题上那个箭头是同一个动作。
+				transform: scaleY( -1 );
+				transition: var( --transition-hover );
+				transition-property: transform;
+			}
+
 			&:hover {
 				background-color: var( --background-color-button-quiet--hover );
 			}
 		}
 
-		// 展开时按钮留在「按下」的底上，和二级那个 summary 用同一组 Codex
-		// quiet 变量（Dropdown.less 的 `[ open ] > .citizen-dropdown-summary`）。
-		& .citizen-dropdown-details[ open ] > &-toggle {
-			background-color: var( --background-color-button-quiet--active );
+		// 展开后这一行不自己上色：底交给下面整块那条，行里再叠一层会比
+		// 它下面的列表深出一块，看着像两个控件。所以这里只回正箭头，不给
+		// background —— 沿用它平时没有底的样子，:hover 仍由上面那条
+		// `&-toggle:hover` 管，跟卡片里其他行一样。别再往上压一层
+		// transparent：「[ open ] >」比「:hover」权重高，压下去就把展开后的
+		// hover 一起压没了，那一行会变成全卡片唯一按了没反应的行。
+		& .citizen-dropdown-details[ open ] > &-toggle::after {
+			transform: none;
+		}
+
+		// 展开后整块（这一行加它自己的菜单）共用一个底。挂在 li 上而不是行上：
+		// 行只有 36px，底色跟着它走就只给按住的那一行上色，底下列表仍是白的，
+		// 和「点了才延伸出来的一块」这个意思对不上。半透明所以卡片底色照常透
+		// 出来，深浅主题都不用各写一遍。
+		&:has( .citizen-dropdown-details[ open ] ) {
+			background-color: ~'color-mix( in oklch, var( --color-base ) 4%, transparent )';
+			border-radius: var( --border-radius-base );
 		}
 
 		// 这一级不要再出一层全屏蒙层：压暗是手机端点开二级菜单时那一次的事，
@@ -151,7 +192,9 @@
 		// 要压的只有两处卡片基态：`.citizen-dropdown-details + .citizen-menu__card`
 		// 的 `position: absolute`（0,2,0）与小屏操作栏那条同名卡片规则（0,2,0）。
 		// 本条三个类叠起来已是 0,4,0，不需要 `:root` 再借权重。
-		& .citizen-dropdown-details + .citizen-menu__card.citizen-menu__languages-card {
+		// 卡片是原件搬进来的，没有自己的类可挂；这一层限定在语言行内、
+		// 又只在小屏生效，靠结构就够认，宽屏那条同形的浮动卡片不受影响。
+		& .citizen-dropdown-details + .citizen-menu__card {
 			position: static;
 			// 收起交给网格行的 0fr → 1fr，不交给 content-visibility：那个属性
 			// 在 allow-discrete 下是半程翻转，内容会在动画播到一半时整体消失。
@@ -169,6 +212,13 @@
 			background: transparent;
 			border: 0;
 			box-shadow: none;
+			// 卡片基态是 `.mixin-citizen-frosted-glass` 的毛玻璃：背景清掉以后
+			// backdrop-filter 还在，它会把身后那层整块底色再滤一遍
+			// （saturate(1.4) 加亮度），于是这一片的底色和上面那行对不上 ——
+			// 浅色差 1/255 看不出，深色差到 RGB 六七个点，一眼就是两块。
+			// 这块本来就是长在卡片里的普通列表，不浮在内容上，不需要毛玻璃。
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
 			// clip-path 与 transform 是外层卡片拉开自己用的，两个都不在
 			// transition-property 里，一旦留在这一级就只会在按下那一帧硬跳：
 			// 收起跳回 inset(0 0 100%) 把字一次裁光、只剩空框在收，展开跳成
@@ -195,7 +245,7 @@
 		}
 
 		// 展开：撑到内容高度，间距只在这时候给
-		& .citizen-dropdown-details[ open ] + .citizen-menu__card.citizen-menu__languages-card {
+		& .citizen-dropdown-details[ open ] + .citizen-menu__card {
 			grid-template-rows: 1fr;
 			margin-block-start: var( --space-xs );
 			transition-timing-function: var( --transition-timing-function-ease-out );

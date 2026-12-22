@@ -148,9 +148,10 @@
 		// 菜单留在流里，别浮出去：外面那层是绝对定位的卡片，收起时靠
 		// clip-path 裁，浮出卡片边界的部分会被一起裁掉；留在流里就由外层
 		// 卡片自然撑高，收起时收缩到零高又不留空位。
-		// 下面那条 `.citizen-page-actions .citizen-menu__card` 也带 :root 前缀
-		// 拼到四层，这里跟它同样的前缀再多一层自己的卡片标识才压得过。
-		:root & .citizen-dropdown-details + .citizen-menu__card.citizen-menu__languages-card {
+		// 要压的只有两处卡片基态：`.citizen-dropdown-details + .citizen-menu__card`
+		// 的 `position: absolute`（0,2,0）与小屏操作栏那条同名卡片规则（0,2,0）。
+		// 本条三个类叠起来已是 0,4,0，不需要 `:root` 再借权重。
+		& .citizen-dropdown-details + .citizen-menu__card.citizen-menu__languages-card {
 			position: static;
 			// 收起交给网格行的 0fr → 1fr，不交给 content-visibility：那个属性
 			// 在 allow-discrete 下是半程翻转，内容会在动画播到一半时整体消失。
@@ -194,7 +195,7 @@
 		}
 
 		// 展开：撑到内容高度，间距只在这时候给
-		:root & .citizen-dropdown-details[ open ] + .citizen-menu__card.citizen-menu__languages-card {
+		& .citizen-dropdown-details[ open ] + .citizen-menu__card.citizen-menu__languages-card {
 			grid-template-rows: 1fr;
 			margin-block-start: var( --space-xs );
 			transition-timing-function: var( --transition-timing-function-ease-out );

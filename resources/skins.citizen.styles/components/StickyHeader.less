@@ -50,10 +50,11 @@
 		@media ( max-width: @max-width-breakpoint-tablet ) {
 			display: none;
 
-			// 本地改动：header 在顶部时，窄屏的页头会滚走，标题与页面入口需要
+			// 本地改动：页头恒在顶部，窄屏的页头会滚走，标题与页面入口需要
 			// 落点，所以放开这条栏。容器做成固定「槽」，只有内容在槽里上下滑。
-			// 详见文档 6.9；配置保持默认的 bottom 就走上游原路径。
-			:root & {
+			// 详见文档 6.9。上面那条 `display: none` 同为单个类，这里靠书写
+			// 顺序覆盖，不再借 `:root`；槽内值全是本文件独占的变量与类，无对手。
+			& {
 				--sticky-slot-block-size: ~'calc( var( --header-size-block-start ) + var( --border-width-base ) )';
 				// 低导航条一级：退场时滑到导航条背后，不抢视线；仍高于 ToC 与操作栏（100）。
 				z-index: @z-index-fixed - 1;
@@ -163,7 +164,9 @@
 
 			// 本地改动：底部浮条已不存在，这条理由不成立；但整排图标会把副标题
 			// 挤成 0 宽，所以只留两个下拉入口（`.cdx-button` 才是图标按钮）。
-			:root & {
+			// `.cdx-button` 在 Codex 里是单个类（0,1,0），本条 0,2,0 足够压过，
+			// 不必再用 `:root` 抬一级。
+			& {
 				display: flex;
 
 				> .cdx-button {

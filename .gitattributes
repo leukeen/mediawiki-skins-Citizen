@@ -1,3 +1,6 @@
+# 统一 LF：上游与部署目标都是 Linux，Windows 检出不再转 CRLF
+* text=auto eol=lf
+
 # Git
 .gitignore export-ignore
 .gitattributes export-ignore

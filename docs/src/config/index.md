@@ -22,10 +22,12 @@ $wgCitizenHeaderPosition = 'left';
 
 **Values**: `'left'`, `'right'`, `'top'`, `'bottom'`
 
-> **LFCWiki fork**: `$wgCitizenHeaderPositionMobile` is not supported here. The
-> header is always top-anchored below the desktop breakpoint, and that state
-> carries no class. A page-level patch can add
-> `.citizen-header-position-mobile-bottom` to opt a page into the bottom layout.
+> **LFCWiki fork**: `$wgCitizenHeaderPositionMobile` is not supported here. Below
+> the desktop breakpoint the header is always top-anchored, and that state carries
+> no class. The bottom layout no longer ships with this fork: every
+> `.citizen-header-position-mobile-bottom` rule was removed, so adding that class
+> to anything has no effect. A page that wants the old bottom bar has to build the
+> whole layout itself.
 
 ### `$wgCitizenEnableCollapsibleSections`
 

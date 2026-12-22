@@ -122,8 +122,9 @@
 			// 困成栏高的一条，页面其余部分不变暗。这个状态只持续到槽整体隐去，
 			// 用户正在把栏推出屏幕，蒙层本来也没有意义 —— 直接关掉，而不是把
 			// 栏的位移拨回槽内去迁就它（features.less 里那条因此取消）。
-			// 必须写在 mobile-top 块外：块内 `&` 已带 `:root` 前缀，再前置一次
-			// 会编译成 `.citizen-sticky-header-container :root…`，永不匹配。
+			// 必须写在槽块外：方向类挂在 body 上，`:root` 只能写在链首，而槽块
+			// 内生成的只是容器选择器，塞进块里会编译成
+			// `.citizen-sticky-header-container :root…`，永不匹配。
 			:root .citizen-scroll--up & .citizen-sticky-header-dropdown-container .citizen-dropdown-details[ open ]::before {
 				display: none;
 			}

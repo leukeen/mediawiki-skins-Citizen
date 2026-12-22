@@ -174,34 +174,28 @@ class SkinCitizenTest extends MediaWikiIntegrationTestCase {
 		$this->assertStringNotContainsString( 'skin-theme-clientpref-night', $attrs['class'] );
 	}
 
-	public function testHeaderPositionMobileDefault(): void {
+	public function testHeaderPositionMobileEmitsNoClass(): void {
+		// LFCWiki: $wgCitizenHeaderPositionMobile was dropped from this fork.
+		// Top is the native state and needs no class; a page-level patch adds
+		// .citizen-header-position-mobile-bottom when a page wants bottom.
 		$skin = $this->createSkinInstance();
 
 		$attrs = $skin->getHtmlElementAttributes();
 
-		$this->assertStringContainsString( 'citizen-header-position-mobile-bottom', $attrs['class'] );
+		$this->assertStringNotContainsString( 'citizen-header-position-mobile-', $attrs['class'] );
 	}
 
-	public function testHeaderPositionMobileTop(): void {
+	public function testLegacyHeaderPositionMobileConfigHasNoEffect(): void {
+		// A wiki that still sets the removed config gets nothing: the class is
+		// never emitted, whatever the value says.
 		$this->overrideConfigValues( [
-			'CitizenHeaderPositionMobile' => 'top',
+			'CitizenHeaderPositionMobile' => 'bottom',
 		] );
 		$skin = $this->createSkinInstance();
 
 		$attrs = $skin->getHtmlElementAttributes();
 
-		$this->assertStringContainsString( 'citizen-header-position-mobile-top', $attrs['class'] );
-	}
-
-	public function testHeaderPositionMobileInvalidValue(): void {
-		$this->overrideConfigValues( [
-			'CitizenHeaderPositionMobile' => 'left',
-		] );
-		$skin = $this->createSkinInstance();
-
-		$attrs = $skin->getHtmlElementAttributes();
-
-		$this->assertStringContainsString( 'citizen-header-position-mobile-bottom', $attrs['class'] );
+		$this->assertStringNotContainsString( 'citizen-header-position-mobile-', $attrs['class'] );
 	}
 
 	/**

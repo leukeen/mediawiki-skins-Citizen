@@ -53,7 +53,7 @@
 			// 本地改动：header 在顶部时，窄屏的页头会滚走，标题与页面入口需要
 			// 落点，所以放开这条栏。容器做成固定「槽」，只有内容在槽里上下滑。
 			// 详见文档 6.9；配置保持默认的 bottom 就走上游原路径。
-			:root.citizen-header-position-mobile-top & {
+			:root & {
 				--sticky-slot-block-size: ~'calc( var( --header-size-block-start ) + var( --border-width-base ) )';
 				// 低导航条一级：退场时滑到导航条背后，不抢视线；仍高于 ToC 与操作栏（100）。
 				z-index: @z-index-fixed - 1;
@@ -94,12 +94,26 @@
 				}
 			}
 
+			// 关掉自动隐藏导航后这条栏不该出场：导航条不让位，栏摆出来就压在它上面。
+			// 状态层已经挡住（setupObservers.js 的 isStickyHeaderWanted 不为真时不挂
+			// visible 类），这条是脚本没接住偏好切换时的兜底：槽一律隐去，连裁切都
+			// 不必依赖。顺带切断 Tab 聚焦与命中。
+			:root:not( .citizen-feature-autohide-navigation-clientpref-1 ) & {
+				visibility: hidden;
+
+				.citizen-sticky-header {
+					pointer-events: none;
+				}
+			}
+
 			// 卡片展开、以及脚本在折叠期间按住的那一小段，槽要让开裁切，卡片才能
 			// 从栏底长出来（文档 6.13）。上滑退场时不放：栏这时正带着 translate
 			// 往槽外走，一放开裁切它就整块露在页面上，也就是「蒙版消失」。
 			// 方向类挂在 body 上，`:root` 只能写在链首，所以这条不能放进块内。
-			:root.citizen-header-position-mobile-top body:not( .citizen-scroll--up ) &:has( .citizen-dropdown-details[ open ] ),
-			:root.citizen-header-position-mobile-top body:not( .citizen-scroll--up ) &.citizen-sticky-header--dropdown-held {
+			// 裁切只回答「卡片要不要长出来」，不跟 autohide 挂钩：栏不在场时槽是
+			// visibility: hidden 的，放开裁切也画不出东西（文档 6.20）。
+			:root body:not( .citizen-scroll--up ) &:has( .citizen-dropdown-details[ open ] ),
+			:root body:not( .citizen-scroll--up ) &.citizen-sticky-header--dropdown-held {
 				overflow: visible;
 			}
 
@@ -109,7 +123,7 @@
 			// 栏的位移拨回槽内去迁就它（features.less 里那条因此取消）。
 			// 必须写在 mobile-top 块外：块内 `&` 已带 `:root` 前缀，再前置一次
 			// 会编译成 `.citizen-sticky-header-container :root…`，永不匹配。
-			:root.citizen-header-position-mobile-top .citizen-scroll--up & .citizen-sticky-header-dropdown-container .citizen-dropdown-details[ open ]::before {
+			:root .citizen-scroll--up & .citizen-sticky-header-dropdown-container .citizen-dropdown-details[ open ]::before {
 				display: none;
 			}
 		}
@@ -149,7 +163,7 @@
 
 			// 本地改动：底部浮条已不存在，这条理由不成立；但整排图标会把副标题
 			// 挤成 0 宽，所以只留两个下拉入口（`.cdx-button` 才是图标按钮）。
-			:root.citizen-header-position-mobile-top & {
+			:root & {
 				display: flex;
 
 				> .cdx-button {
@@ -162,7 +176,7 @@
 		// 排在「更多」之后，卡片从栏右端展开。summary 只藏不删，它撑着高度，
 		// 卡片才知道从栏底开始。只在有脚本时动：JS 挂了入口没人放，按钮得留着。
 		@media ( max-width: @max-width-breakpoint-mobile ) {
-			:root.citizen-header-position-mobile-top.client-js & {
+			:root.client-js & {
 				> #citizen-sticky-header-languages {
 					order: 1;
 					inline-size: 0;

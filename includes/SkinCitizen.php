@@ -145,12 +145,12 @@ class SkinCitizen extends SkinMustache {
 		}
 		$classes[] = 'citizen-header-position-' . $headerPosition;
 
-		// Header position (mobile and tablet)
-		$headerPositionMobile = $config->get( 'CitizenHeaderPositionMobile' );
-		if ( !in_array( $headerPositionMobile, [ 'top', 'bottom' ], true ) ) {
-			$headerPositionMobile = 'bottom';
-		}
-		$classes[] = 'citizen-header-position-mobile-' . $headerPositionMobile;
+		// Header position (mobile and tablet) — LFCWiki fork.
+		// Upstream emits citizen-header-position-mobile-{top|bottom} from
+		// $wgCitizenHeaderPositionMobile here. This fork drops that config
+		// entirely: top is the only native state, and it needs no class. A
+		// page-level patch may add .citizen-header-position-mobile-bottom to
+		// opt a page into the bottom layout.
 
 		$attrs['class'] = trim( $attrs['class'] . ' ' . implode( ' ', $classes ) );
 

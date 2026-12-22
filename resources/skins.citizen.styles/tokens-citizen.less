@@ -182,28 +182,23 @@
 	--header-border-inline-start-width: 0px;
 	--header-border-inline-end-width: 0px;
 
-	// Mobile and tablet placement — bottom unless the wiki opts into top
-	// via $wgCitizenHeaderPositionMobile
+	// Mobile and tablet placement — top only (LFCWiki fork).
+	// Upstream ships bottom as the base state and opts into top via
+	// $wgCitizenHeaderPositionMobile. This fork drops the config and the
+	// bottom branch entirely: top is the single native state below the
+	// desktop breakpoint, and it needs no class. A page-level patch that
+	// wants bottom must build the whole layout itself.
 	@media ( max-width: @max-width-breakpoint-tablet ) {
 		--header-direction: row;
 		--header-inset-inline-start: 0px;
 		--header-inset-inline-end: 0px;
-		--header-size-block-end: var( --header-size );
-		--header-inset-block-start: auto;
-		--header-inset-block-end: 0px;
-		--header-border-block-start-width: var( --border-width-base );
-	}
-
-	&.citizen-header-position-mobile-top {
-		@media ( max-width: @max-width-breakpoint-tablet ) {
-			--header-size-block-start: var( --header-size );
-			--header-size-block-end: 0px;
-			--header-inset-block-start: 0px;
-			--header-inset-block-end: auto;
-			--header-border-block-start-width: 0px;
-			--header-border-block-end-width: var( --border-width-base );
-			.mixin-citizen-card-expand( down );
-		}
+		--header-size-block-start: var( --header-size );
+		--header-size-block-end: 0px;
+		--header-inset-block-start: 0px;
+		--header-inset-block-end: auto;
+		--header-border-block-start-width: 0px;
+		--header-border-block-end-width: var( --border-width-base );
+		.mixin-citizen-card-expand( down );
 	}
 
 	&.citizen-header-position {

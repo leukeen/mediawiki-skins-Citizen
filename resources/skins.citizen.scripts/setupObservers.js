@@ -6,6 +6,7 @@ const
 	SCROLL_DOWN_CLASS = 'citizen-scroll--down',
 	SCROLL_UP_CLASS = 'citizen-scroll--up',
 	AUTOHIDE_CLASS = 'citizen-feature-autohide-navigation-clientpref-1',
+	AUTOHIDE_FEATURE = 'citizen-feature-autohide-navigation',
 	PAGE_TITLE_INTERSECTION_CLASS = 'citizen-below-page-title';
 
 /**
@@ -70,9 +71,12 @@ const init = ( { document, window, mw, IntersectionObserver } ) => {
 	const isNarrow = () => ( mobileQuery ? mobileQuery.matches : false );
 
 	// 本地改动：header 在顶部时窄屏也要这条栏（页头滚走后没有别的落点）。
-	const isMobileTopHeader = () =>
-		document.documentElement.classList.contains( 'citizen-header-position-mobile-top' );
-	const isStickyHeaderWanted = () => !isNarrow() || isMobileTopHeader();
+	// LFCWiki：顶部是原生态，只有显式带 bottom 类时才不是顶部。
+	const isMobileTopHeader = () => !document.documentElement.classList.contains( 'citizen-header-position-mobile-bottom' );
+	// 本地改动：窄屏这条栏是「导航条让位」的替代品，关掉自动隐藏后导航条不让位，
+	// 栏就没有位置可站（会直接压在导航条上）。判定收在这里，CSS 只留兜底（文档 6.20）。
+	const isAutohideOn = () => document.documentElement.classList.contains( AUTOHIDE_CLASS );
+	const isStickyHeaderWanted = () => !isNarrow() || ( isMobileTopHeader() && isAutohideOn() );
 
 	// Built on first use rather than up front, because below tablet the bar is
 	// hidden and there is nothing for it to do — and building it is not free:
@@ -162,6 +166,19 @@ const init = ( { document, window, mw, IntersectionObserver } ) => {
 			}
 		} );
 	}
+
+	// 偏好切换不重载页面也不改视口，上面那些触发点一个都不会响：不跟着重算，
+	// 关掉 autohide 后已经挂上的 visible 就没人撤。文档 6.20。
+	mw.hook( 'citizen.preferences.changed' ).add( ( feature ) => {
+		if ( feature !== AUTOHIDE_FEATURE ) {
+			return;
+		}
+		if ( isStickyHeaderWanted() ) {
+			resumeStickyHeader();
+		} else {
+			pauseStickyHeader();
+		}
+	} );
 
 	mw.hook( 've.activationStart' ).add( () => {
 		pauseStickyHeader();

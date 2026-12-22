@@ -249,9 +249,9 @@ describe( 'pageTools', () => {
 } );
 
 describe( 'languages shortcut', () => {
-	const MOBILE_TOP = 'citizen-header-position-mobile-top';
+	const MOBILE_BOTTOM = 'citizen-header-position-mobile-bottom';
 	afterEach( () => {
-		document.documentElement.classList.remove( MOBILE_TOP );
+		document.documentElement.classList.remove( MOBILE_BOTTOM );
 	} );
 
 	const LANGUAGES = `
@@ -274,9 +274,8 @@ describe( 'languages shortcut', () => {
 		</div>`;
 
 	const fill = ( extra = LANGUAGES ) => {
-		// The row only exists in the sticky-bar layout; every case below that
-		// expects it runs in that layout.
-		document.documentElement.classList.add( MOBILE_TOP );
+		// LFCWiki: the row belongs to the sticky-bar (top) layout, which is now
+		// the classless default, so nothing has to be stamped here.
 		document.body.innerHTML = `
 			<div class="citizen-page-actions">
 				<div class="citizen-page-actions__tabs">${ TABS }</div>${ MORE_DETAILS }${ extra }
@@ -365,9 +364,10 @@ describe( 'languages shortcut', () => {
 
 	it( 'adds nothing outside the sticky-bar layout', () => {
 		// Any other header position keeps the button on the bar, so a stand-in
-		// row here would be a second way into the same menu.
+		// row here would be a second way into the same menu. LFCWiki: bottom is
+		// the opt-out, so that is the class to stamp.
 		fill();
-		document.documentElement.classList.remove( MOBILE_TOP );
+		document.documentElement.classList.add( MOBILE_BOTTOM );
 		createPageTools( { document, window: makeWindow( true ) } ).init();
 
 		expect( entry( document ) ).toBeNull();

@@ -22,15 +22,10 @@ $wgCitizenHeaderPosition = 'left';
 
 **Values**: `'left'`, `'right'`, `'top'`, `'bottom'`
 
-### `$wgCitizenHeaderPositionMobile`
-
-Determines where the site header appears below the desktop breakpoint, tablets included. Side placements do not fit small screens, so only the top and bottom edges are supported.
-
-```php [LocalSettings.php]
-$wgCitizenHeaderPositionMobile = 'bottom';
-```
-
-**Values**: `'top'`, `'bottom'`
+> **LFCWiki fork**: `$wgCitizenHeaderPositionMobile` is not supported here. The
+> header is always top-anchored below the desktop breakpoint, and that state
+> carries no class. A page-level patch can add
+> `.citizen-header-position-mobile-bottom` to opt a page into the bottom layout.
 
 ### `$wgCitizenEnableCollapsibleSections`
 

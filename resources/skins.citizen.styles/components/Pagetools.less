@@ -102,6 +102,8 @@
 // （pageTools.js 把它插进 #p-views，随 collapse() 一起搬进卡片；宽屏搬回去后藏掉）。
 // 这一行自己是一个下拉：菜单在它下面就地展开，和宽屏上点按钮一样，
 // 只是不再把整个「更多」折起来（文档 6.17）。
+// 断点比栏窄一档：栏在平板就开始折叠，但语言按钮还摆得下，就不该跟着进
+// 二级菜单 —— 行只在手机竖屏画，卡归谁由 pageTools.js 跟着这条断点判。
 .citizen-menu__languages {
 	display: none;
 
@@ -205,6 +207,11 @@
 			grid-template-rows: 0fr;
 			min-inline-size: 0;
 			max-inline-size: none;
+			// 基态的 `max-height: 60vh` 挂在 `.citizen-page-actions .citizen-menu__card`
+			// 上，是后代选择器，这张子卡也被选中；content 的 `max-height: inherit`
+			// 把它一路带到列表，再撞上这一级的 `overflow: clip`，放大到 60vh 比列表
+			// 还矮时剩下的项被裁、也不出滚动条。就地展开的高度由内容决定。
+			max-block-size: none;
 			// 卡片基态带四周 8px 外边距。页头那份被 `.citizen-page-actions` 的
 			// `margin: 0` 收掉了，吸顶栏那份没有那层包裹，于是左右各缩 8px、
 			// 底下再多 8px —— 语言行就比同组的行窄一圈。这里统一归零，
@@ -254,6 +261,8 @@
 			transition-duration: var( --transition-duration-medium );
 
 			> .citizen-menu__card-content {
+				// 这一级不做滚动容器（见上面 max-block-size 一条）：放不下由外层
+				// card-content 滚，两层都滚会出双滚动条，触屏上手势还会被内层吃掉。
 				opacity: 1;
 				transition-timing-function: var( --transition-timing-function-ease-out );
 				transition-duration: var( --transition-duration-medium );
@@ -271,6 +280,7 @@
 // 它却仍是一个 flex 项：父级 `gap` 照给，末尾平白多一道，只能再拿负外边距去
 // 抵，补丁叠补丁。整块收掉，这些都不必存在。跨回桌面断点时由媒体查询还原成
 // 原位按钮；`--collapsed` 类本身也只随窄屏加/摘，双重保证。
+// 断点与上面那一行同源：行画到哪，按钮就藏到哪（平板仍露按钮，见上）。
 // 类只在脚本跑过之后才存在，所以不必再挂 `.client-js` 守卫。
 @media ( max-width: @max-width-breakpoint-mobile ) {
 	:root .citizen-page-actions {
@@ -340,17 +350,8 @@
 		inset-inline-end: 0;
 	}
 
-	// autohide 的淡出是给贴底浮条的，这里常驻。
-	.citizen-scroll--down .citizen-page-actions,
-	.citizen-page-actions:has( .citizen-dropdown-details[ open ] ) {
-		pointer-events: auto;
-		opacity: 1;
-		transform: none;
-	}
-
-	.citizen-page-actions:has( .citizen-dropdown-details[ open ] ) {
-		transition: none;
-	}
+	// 操作栏已回页头文档流，autohide 不再作用于它，也就没有过渡要打架了。
+	// 详见 features.less 的 `.citizen-scroll--down` 段。
 
 	// 页头是 z-index 1 的层叠上下文，把下拉蒙层压在目录按钮之下。
 	.citizen-page-header:has( .citizen-dropdown-details[ open ] ) {

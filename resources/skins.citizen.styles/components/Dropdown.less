@@ -1,7 +1,9 @@
 .citizen-dropdown {
 	.citizen-menu__card {
 		z-index: @z-index-dropdown;
-		min-width: 18rem;
+		// 18rem 是卡片下限宽度，视口被放大压到比它还窄时 min-width 会盖过
+		// max-width，卡片右半截落到屏外。min() 让它退到「视口宽减两侧 margin」。
+		min-width: ~'min( 18rem, calc( 100vw - var( --space-xs ) * 2 ) )';
 		max-width: 80vw;
 		content-visibility: hidden;
 		transition-timing-function: var( --transition-timing-function-ease-in );
@@ -84,6 +86,15 @@
 		.mixin-citizen-header-card( end );
 
 		@media ( min-width: @min-width-breakpoint-desktop ) {
+			// 原版这组卡片靠 bottom: 0 贴页头下沿；页头立成侧栏后它就是
+			// 视口底边，和顶端那组贴顶正好对称。329ae58b 把基态换成
+			// top: 100% 之后，top 量的是整条满高页头、bottom 又把高度压回去，
+			// 卡片只剩边框那两像素。这里只清掉 top，锚点与方向都回原版。
+			.citizen-header-position-left &,
+			.citizen-header-position-right & {
+				top: unset;
+			}
+
 			.citizen-header-position-left & {
 				right: unset;
 				left: 100%;

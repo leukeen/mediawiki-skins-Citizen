@@ -49,8 +49,7 @@
 		.citizen-header,
 		.citizen-page-header,
 		.citizen-page-heading,
-		.citizen-toc,
-		.citizen-page-actions {
+		.citizen-toc {
 			// use ease-out when scrolling up, in consistence with the title bar (.citizen-sticky-header-container)
 			transition-timing-function: var( --transition-timing-function-ease-out );
 			// use the same duration as the title bar
@@ -62,8 +61,7 @@
 		}
 
 		.citizen-page-header,
-		.citizen-toc,
-		.citizen-page-actions {
+		.citizen-toc {
 			transition-property: transform, opacity;
 		}
 
@@ -78,9 +76,10 @@
 
 		.citizen-scroll--down {
 			// 本地改动：栏与导航条进出都用入场曲线（ease-out），见本节下方说明；
-			// ToC 与操作栏仍按上游在收起时切 ease-in。
-			.citizen-toc,
-			.citizen-page-actions {
+			// ToC 仍按上游在收起时切 ease-in。
+			// 本地改动：操作栏已回页头文档流（不再是贴底浮条），autohide 对它
+			// 不再有意义——它随页头一起走，不需要自己的淡出与位移。
+			.citizen-toc {
 				pointer-events: none;
 				opacity: 0;
 				transform: translate3d( 0, var( --header-offset-block-end ), 0 );

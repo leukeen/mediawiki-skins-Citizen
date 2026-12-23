@@ -54,6 +54,16 @@
 		justify-content: space-between;
 		min-width: 0;
 		overflow-x: auto;
+
+		// 页头立成侧栏时这条只有一列按钮宽（40px），任何从按钮侧边弹出的
+		// 卡片都会越过滚动框被整张裁掉。那一列纵向本来也放得下，不需要
+		// 自己滚；顶部形态仍要靠它兜住横向溢出的按钮，所以只管侧栏两种。
+		@media ( min-width: @min-width-breakpoint-desktop ) {
+			.citizen-header-position-left &,
+			.citizen-header-position-right & {
+				overflow: visible;
+			}
+		}
 	}
 
 	&__start,

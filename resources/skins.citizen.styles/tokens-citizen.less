@@ -56,6 +56,10 @@
 	// overflows the visible area while the bar is showing. dvh tracks the
 	// currently-visible height.
 	--header-card-maxheight: calc( 100dvh - var( --header-size ) - var( --space-xs ) * 2 );
+	// 与 --header-card-maxheight 同构，扣的是浮条实高（stickyHeader.js 写入的
+	// --height-sticky-header）而不是页头：卡片从浮条底下展开。max() 兜住浮条
+	// 高过视口、差值变负被夹成 0 的情况，卡片至少还能滚着读。
+	--sticky-card-maxheight: ~'max( 8rem, calc( 100dvh - var( --height-sticky-header ) - var( --space-xs ) * 2 ) )';
 	// Width of the gradient in citizen-overflow
 	--overflow-gradient-size: 2rem;
 	// Width of the body content

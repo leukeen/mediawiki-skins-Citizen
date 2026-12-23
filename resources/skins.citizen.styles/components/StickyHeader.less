@@ -307,7 +307,8 @@
 			top: calc( 100% + var( --space-xs ) );
 			right: calc( var( --space-xs ) * -1 );
 			max-width: 80vw;
-			max-height: 60vh;
+			// 原版写死 60vh，只量视口、不含浮条本身，浮条换行变高时底边出屏。
+			max-height: var( --sticky-card-maxheight );
 			// Keep the fold inside `clip-path` alone: a discrete property flipping
 			// mid-transition, or paint containment recomputed against an animating
 			// clip, drops the whole card for a frame. Doc 8.8.

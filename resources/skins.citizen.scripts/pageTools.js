@@ -1,5 +1,9 @@
 const
 	MOBILE_QUERY = '( max-width: 1119.98px )',
+	// 语言行只在手机上画得出来：Pagetools.less 把它的 display 开在 mobile
+	// 断点（Codex 的 tablet 起点 640，减 0.02）。JS 这边必须拿同一个值，
+	// 否则平板（641–1119.98）会把按钮的卡片搬进一条不渲染的行，点了开空壳。
+	LANGUAGES_QUERY = '( max-width: 639.98px )',
 	BAR_SELECTOR = '.citizen-page-actions',
 	CARD_SELECTOR = '#citizen-page-actions-more__card .citizen-menu__card-content',
 	VIEWS_ID = 'p-views',
@@ -83,6 +87,22 @@ class PageTools {
 	getMobileQuery() {
 		return typeof this.window.matchMedia === 'function' ?
 			this.window.matchMedia( MOBILE_QUERY ) :
+			null;
+	}
+
+	/**
+	 * The breakpoint the languages row is actually drawn at, or null where
+	 * matchMedia is unavailable.
+	 *
+	 * Narrower than the bar's own query on purpose: the bar collapses at
+	 * tablet, the row only exists on phones. Anything in between keeps the
+	 * button on the bar, card and all.
+	 *
+	 * @return {MediaQueryList|null}
+	 */
+	getLanguagesQuery() {
+		return typeof this.window.matchMedia === 'function' ?
+			this.window.matchMedia( LANGUAGES_QUERY ) :
 			null;
 	}
 
@@ -224,20 +244,12 @@ class PageTools {
 		// Sinking it here rather than in a stylesheet is what makes the swap
 		// visible, the same way the views are seen leaving the bar, and it rides
 		// the one switch restore() already owns.
-		// But only if the row is really there, menu and all: the portlet's menu is
-		// not a card on every wiki, and a bar button that goes away without a
-		// stand-in would leave phones with no way into the languages at all. The
-		// card is moved in here as well as at startup, so a row built on a wide
-		// screen — where the menu had to stay under its button — is filled on the
-		// way down to a phone instead of opening onto nothing.
-		if ( !this.adoptLanguagesCard() ) {
-			return;
-		}
-		this.document
-			.querySelectorAll( `${ BAR_SELECTOR } .citizen-page-languages` )
-			.forEach( ( portlet ) => {
-				portlet.classList.add( LANGUAGES_COLLAPSED_CLASS );
-			} );
+		// But only if the row is really drawn, menu and all: the portlet's menu is
+		// not a card on every wiki, and the row only renders on phones. A bar
+		// button that goes away without a stand-in — or whose card is filed into a
+		// row nobody can see, which is the tablet case — would leave that width
+		// with no way into the languages at all.
+		this.syncLanguages();
 	}
 
 	/**
@@ -285,6 +297,9 @@ class PageTools {
 		} else {
 			this.restore();
 		}
+		// 行自己的断点比栏窄一档：平板与手机横屏都不画它，卡得留在按钮下面。
+		// 这一步幂等，重复调用不会把已经归位的卡再搬一次。
+		this.syncLanguages();
 	}
 
 	/**
@@ -365,15 +380,9 @@ class PageTools {
 		// appends, which is the same place.
 		list.insertBefore( item, list.firstElementChild );
 
-		// Only where this row is the way in. On a wide screen the button is
-		// still on the bar, and its menu has to stay under it: moving it here
-		// would leave that button opening nothing, because nothing would hand
-		// it back until the first collapse — restore() returns early while
-		// nothing is collapsed.
-		const query = this.getMobileQuery();
-		if ( query && query.matches ) {
-			this.adoptLanguagesCard();
-		}
+		// 卡归谁不在这里定：此刻行还在 #p-views 里、还没被折叠搬进卡片，
+		// 也就还没画出来，搬卡与否只能等 layout 落定后再判。init() 紧接着的
+		// sync() 会跑 syncLanguages()，由它按「行有没有画出来」决定去向。
 	}
 
 	/**
@@ -397,6 +406,12 @@ class PageTools {
 		if ( !row ) {
 			return false;
 		}
+		// 行只在手机上画得出来。平板把按钮留在栏上，卡搬进一条 display: none
+		// 的行只剩空壳：按钮点开，卡在看不见的地方，语言就再也进不去了。
+		const query = this.getLanguagesQuery();
+		if ( !query || !query.matches ) {
+			return false;
+		}
 		if ( row.querySelector( '.citizen-menu__card' ) ) {
 			return true;
 		}
@@ -406,6 +421,53 @@ class PageTools {
 		}
 		this.moveNode( card, row, null );
 		return true;
+	}
+
+	/**
+	 * 把语言卡从行里搬回按钮下面。
+	 *
+	 * 只在行不再画出来时用它（平板、手机横屏、拉宽窗口）：折叠那一步会把卡
+	 * 搬进行，行一隐，卡就跟着不见了。restore() 走的是同一份 moves，但只有
+	 * 跨过平板断点才会整批回放；行自己的断点变化得由这里补。
+	 *
+	 * @return {boolean} Whether a card was put back.
+	 */
+	releaseLanguagesCard() {
+		const index = this.moves.findIndex( ( { node: candidate } ) => candidate.classList &&
+			candidate.classList.contains( 'citizen-menu__card' ) &&
+			candidate.closest( `.${ LANGUAGES_ITEM_CLASS }` ) );
+		if ( index === -1 ) {
+			return false;
+		}
+		const [ { node, parent, next } ] = this.moves.splice( index, 1 );
+		this.dress( node );
+		parent.insertBefore( node, next );
+		return true;
+	}
+
+	/**
+	 * 语言入口归谁，跟着行有没有画出来走；每次断点变化都重判一次。
+	 *
+	 * 行在，卡就进行、栏上的按钮收起；行不在，卡回按钮下面、按钮放出来。
+	 * 幂等，可以反复调用。
+	 */
+	syncLanguages() {
+		const row = this.document.querySelector( `.${ LANGUAGES_ITEM_CLASS }` );
+		if ( !row ) {
+			return;
+		}
+		const query = this.getLanguagesQuery();
+		const drawn = !!( query && query.matches );
+		if ( drawn ) {
+			this.adoptLanguagesCard();
+		} else {
+			this.releaseLanguagesCard();
+		}
+		this.document
+			.querySelectorAll( `${ BAR_SELECTOR } .citizen-page-languages` )
+			.forEach( ( portlet ) => {
+				portlet.classList.toggle( LANGUAGES_COLLAPSED_CLASS, drawn );
+			} );
 	}
 
 	/**
@@ -578,6 +640,12 @@ class PageTools {
 		const query = this.getMobileQuery();
 		if ( query && typeof query.addEventListener === 'function' ) {
 			query.addEventListener( 'change', this.sync );
+		}
+		// 栏一档、行一档：手机横竖屏来回切只动后者，跨不过平板断点，
+		// 所以那条 sync 不会响，语言入口得自己盯一次。
+		const languagesQuery = this.getLanguagesQuery();
+		if ( languagesQuery && typeof languagesQuery.addEventListener === 'function' ) {
+			languagesQuery.addEventListener( 'change', this.sync );
 		}
 	}
 }

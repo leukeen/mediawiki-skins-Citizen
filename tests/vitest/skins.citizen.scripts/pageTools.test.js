@@ -370,6 +370,47 @@ describe( 'languages shortcut', () => {
 		expect( portlet.classList.contains( 'citizen-page-languages--collapsed' ) ).toBe( false );
 	} );
 
+	it( 'keeps the menu on the button where the row cannot be drawn', () => {
+		// 栏在平板就折叠，行要到手机才画得出来。两条断点之间的宽度（平板、
+		// 手机横屏）里，按钮还在栏上，卡就必须跟着它：搬进一条不渲染的行，
+		// 按钮点开的就是个看不见的壳。
+		document.documentElement.classList.remove( MOBILE_BOTTOM );
+		fill();
+		const barQuery = { matches: true, addEventListener: () => {} };
+		const rowQuery = { matches: false, addEventListener: () => {} };
+		const tools = createPageTools( {
+			document,
+			window: {
+				matchMedia: ( query ) => ( query.includes( '639.98' ) ? rowQuery : barQuery ),
+				MutationObserver: class {
+					observe() {}
+				}
+			}
+		} );
+		tools.init();
+
+		const portlet = document.querySelector( '.citizen-page-actions > .citizen-page-languages' );
+		expect( portlet.classList.contains( 'citizen-page-languages--collapsed' ) ).toBe( false );
+		expect( document.querySelector( '.citizen-page-languages .citizen-menu__card' ) )
+			.not.toBeNull();
+
+		// 缩到手机：行出现，卡跟进行里，栏上的按钮让位。
+		rowQuery.matches = true;
+		tools.sync();
+
+		expect( entry( document ).querySelector( '.citizen-menu__card' ) ).not.toBeNull();
+		expect( portlet.classList.contains( 'citizen-page-languages--collapsed' ) ).toBe( true );
+
+		// 再放宽回去：卡搬回按钮下面，按钮放出来。
+		rowQuery.matches = false;
+		tools.sync();
+
+		expect( entry( document ).querySelector( '.citizen-menu__card' ) ).toBeNull();
+		expect( document.querySelector( '.citizen-page-languages .citizen-menu__card' ) )
+			.not.toBeNull();
+		expect( portlet.classList.contains( 'citizen-page-languages--collapsed' ) ).toBe( false );
+	} );
+
 	it( 'adds nothing on a page with no languages button', () => {
 		fill( '' );
 		createPageTools( { document, window: makeWindow( true ) } ).init();

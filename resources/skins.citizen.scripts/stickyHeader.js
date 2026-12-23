@@ -376,6 +376,35 @@ class StickyHeader {
 	}
 
 	/**
+	 * Follow the page's bookmark.
+	 *
+	 * It is the one fake button whose source moves: saving swaps the page's
+	 * outline icon for a filled one and rewrites its tooltip. ReadingLists
+	 * announces each change on `readingLists.bookmark.edit`, so the bar
+	 * re-reads the source there instead of keeping the copy
+	 * `initFakeButtons` took once at init. No bookmark on the page means this
+	 * button was already dropped, and nothing here has a source to follow.
+	 */
+	syncBookmark() {
+		const button = this.document.getElementById( 'ca-bookmark-sticky-header' );
+		const source = this.document.querySelector( '#ca-bookmark > a' );
+		if ( !button || !source ) {
+			return;
+		}
+		const icon = button.querySelector( '.citizen-ui-icon' );
+		const follow = () => {
+			const saved = source.dataset.mwSaved === '1';
+			copyButtonAttributes( source, button );
+			[ [ 'bookmark', saved ], [ 'bookmarkOutline', !saved ] ].forEach( ( [ name, on ] ) => {
+				icon?.classList.toggle( `mw-ui-icon-${ name }`, on );
+				icon?.classList.toggle( `mw-ui-icon-wikimedia-${ name }`, on );
+			} );
+		};
+		follow();
+		this.window.mw?.hook( 'readingLists.bookmark.edit' ).add( follow );
+	}
+
+	/**
 	 * Register the page-tools dropdowns to be mirrored into the sticky header.
 	 *
 	 * Cloning is deferred: a MutationObserver marks the mirror dirty when a
@@ -472,6 +501,7 @@ class StickyHeader {
 	init() {
 		this.initFakeButtons();
 		this.updateEditIcon();
+		this.syncBookmark();
 		this.initDropdowns();
 		this.bindDropdownDismissal();
 		// Pre-measure at idle: the hidden bar is laid out and measurable,

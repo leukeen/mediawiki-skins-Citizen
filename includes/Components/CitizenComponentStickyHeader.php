@@ -69,6 +69,19 @@ class CitizenComponentStickyHeader implements CitizenComponent {
 		'icon' => 'wikimedia-editLock'
 	];
 
+	// Trails the history tab, the relative order the views menu gives it: both
+	// are about this page rather than about changing it, and keeping that one
+	// pair in step means the bar and the menu do not teach different habits.
+	// Everything else here is ordered by this bar's own logic. A click-through
+	// like the rest of them — ReadingLists draws the real bookmark in the views
+	// menu, and every entry into it is that one element, the sign-up dialog for
+	// logged-out readers included.
+	private const BOOKMARK_ICON = [
+		'id' => 'ca-bookmark-sticky-header',
+		'clickTarget' => '#ca-bookmark > a',
+		'icon' => 'bookmarkOutline'
+	];
+
 	private const ADD_SECTION_ICON = [
 		'id' => 'ca-addsection-sticky-header',
 		'clickTarget' => '#ca-addsection > a',
@@ -95,6 +108,7 @@ class CitizenComponentStickyHeader implements CitizenComponent {
 			self::VIEW_ICON,
 			self::SUBJECT_ICON,
 			self::HISTORY_ICON,
+			self::BOOKMARK_ICON,
 			$this->visualEditorTabPositionFirst ? self::EDIT_VE_ICON : self::EDIT_WIKITEXT_ICON,
 			$this->visualEditorTabPositionFirst ? self::EDIT_WIKITEXT_ICON : self::EDIT_VE_ICON,
 			self::EDIT_PROTECTED_ICON,

@@ -478,6 +478,121 @@ describe( 'StickyHeader', () => {
 		} );
 	} );
 
+	describe( 'syncBookmark', () => {
+		/**
+		 * Put the bar's bookmark and the page's own one in the document.
+		 *
+		 * @param {boolean} saved whether the page is already in the reading list
+		 * @param {boolean} [withSource] whether the page draws a bookmark at all
+		 */
+		function buildBookmarkDom( saved, withSource = true ) {
+			document.body.innerHTML = `
+				<div id="citizen-sticky-header">
+					<button id="ca-bookmark-sticky-header" class="cdx-button">
+						<span class="citizen-ui-icon mw-ui-icon-bookmarkOutline mw-ui-icon-wikimedia-bookmarkOutline"></span>
+						<span></span>
+					</button>
+				</div>
+				${ withSource ? `<li id="ca-bookmark">
+					<a href="#" class="reading-lists-bookmark" title="${ saved ? 'Remove' : 'Save' }"${ saved ? ' data-mw-saved="1"' : '' }>
+						<span class="citizen-ui-icon mw-ui-icon-bookmarkOutline mw-ui-icon-wikimedia-bookmarkOutline"></span>
+						<span>${ saved ? 'Remove from list' : 'Add to list' }</span>
+					</a>
+				</li>` : '' }
+			`;
+		}
+
+		/**
+		 * A window whose mw.hook records the callback the skin registers.
+		 *
+		 * @return {{ window: Object, listeners: Function[] }}
+		 */
+		function createHookWindow() {
+			const listeners = [];
+			return {
+				listeners,
+				window: {
+					matchMedia: () => ( { matches: false } ),
+					MutationObserver: window.MutationObserver,
+					setTimeout: window.setTimeout.bind( window ),
+					clearTimeout: window.clearTimeout.bind( window ),
+					mw: {
+						hook: () => ( { add: ( callback ) => listeners.push( callback ) } )
+					}
+				}
+			};
+		}
+
+		it( 'should follow a page that is already saved', () => {
+			buildBookmarkDom( true );
+			const { window: hookWindow } = createHookWindow();
+			const header = createStickyHeader(
+				document.getElementById( 'citizen-sticky-header' ),
+				{ window: hookWindow }
+			);
+
+			header.syncBookmark();
+
+			const button = document.getElementById( 'ca-bookmark-sticky-header' );
+			const icon = button.querySelector( '.citizen-ui-icon' );
+			expect( icon.classList.contains( 'mw-ui-icon-wikimedia-bookmark' ) ).toBe( true );
+			expect( icon.classList.contains( 'mw-ui-icon-wikimedia-bookmarkOutline' ) ).toBe( false );
+			expect( button.getAttribute( 'title' ) ).toBe( 'Remove' );
+		} );
+
+		it( 'should follow a page that is not saved', () => {
+			buildBookmarkDom( false );
+			const { window: hookWindow } = createHookWindow();
+			const header = createStickyHeader(
+				document.getElementById( 'citizen-sticky-header' ),
+				{ window: hookWindow }
+			);
+
+			header.syncBookmark();
+
+			const button = document.getElementById( 'ca-bookmark-sticky-header' );
+			const icon = button.querySelector( '.citizen-ui-icon' );
+			expect( icon.classList.contains( 'mw-ui-icon-wikimedia-bookmarkOutline' ) ).toBe( true );
+			expect( icon.classList.contains( 'mw-ui-icon-wikimedia-bookmark' ) ).toBe( false );
+			expect( button.getAttribute( 'title' ) ).toBe( 'Save' );
+		} );
+
+		it( 'should re-read the source when ReadingLists reports a change', () => {
+			buildBookmarkDom( false );
+			const { window: hookWindow, listeners } = createHookWindow();
+			const header = createStickyHeader(
+				document.getElementById( 'citizen-sticky-header' ),
+				{ window: hookWindow }
+			);
+			header.syncBookmark();
+			expect( listeners ).toHaveLength( 1 );
+
+			// The page's own bookmark is rewritten the way ReadingLists does it.
+			const source = document.querySelector( '#ca-bookmark > a' );
+			source.dataset.mwSaved = '1';
+			source.setAttribute( 'title', 'Remove' );
+			listeners[ 0 ]();
+
+			const button = document.getElementById( 'ca-bookmark-sticky-header' );
+			expect( button.querySelector( '.citizen-ui-icon' ).classList.contains( 'mw-ui-icon-wikimedia-bookmark' ) ).toBe( true );
+			expect( button.getAttribute( 'title' ) ).toBe( 'Remove' );
+		} );
+
+		it( 'should stay put when the page draws no bookmark', () => {
+			buildBookmarkDom( false, false );
+			const { window: hookWindow, listeners } = createHookWindow();
+			const header = createStickyHeader(
+				document.getElementById( 'citizen-sticky-header' ),
+				{ window: hookWindow }
+			);
+
+			header.syncBookmark();
+
+			expect( listeners ).toHaveLength( 0 );
+			expect( document.getElementById( 'ca-bookmark-sticky-header' ) ).not.toBeNull();
+		} );
+	} );
+
 	describe( 'dropdown clip hold', () => {
 		const HELD_CLASS = 'citizen-sticky-header--dropdown-held';
 		let slot;

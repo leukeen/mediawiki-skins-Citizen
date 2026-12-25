@@ -41,7 +41,8 @@ a:where( .new:not( [ role='button' ] ) ) {
 
 // Self links
 a.mw-selflink {
-	font-weight: var( --font-weight-semi-bold );
+	// 本地改动：手机端系统 CJK 单字重 600 不合成；selflink 已被去链接化（继承颜色、无下划线、无手型），字重是唯一区分手段，归位 bold(700)，与 MediaWiki 核心默认一致。
+	font-weight: var( --font-weight-bold );
 	color: inherit;
 	text-decoration: inherit;
 

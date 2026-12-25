@@ -131,7 +131,8 @@ ol {
 }
 
 dt {
-	font-weight: var( --font-weight-semi-bold );
+	// 本地改动：手机端系统 CJK 单字重 600 不合成；词头字重是定义列表的主要区分手段，归位 bold(700)，与 MediaWiki 核心默认一致。
+	font-weight: var( --font-weight-bold );
 	color: var( --color-emphasized );
 }
 

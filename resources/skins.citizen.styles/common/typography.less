@@ -18,9 +18,13 @@ input {
 	font-family: var( --font-family-base ); // Override browser's default
 }
 
+// 本地改动：上游把 b/strong 挂在 semi-bold（600）。手机端系统 CJK 字体只有单字重，
+// Chrome 不对 600 做描边合成，粗体显示不出来；只有请求 700（bold）才会触发合成。
+// b/strong 语义本就是 bold，这里归位到 --font-weight-bold；其余用 semi-bold 的元素
+// （链接、目录、Wordmark 等）保持 600，层级不被压扁。
 b,
 strong {
-	font-weight: var( --font-weight-semi-bold );
+	font-weight: var( --font-weight-bold );
 }
 
 cite {

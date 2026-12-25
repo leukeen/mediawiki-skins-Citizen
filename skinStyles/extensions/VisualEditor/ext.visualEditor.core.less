@@ -152,31 +152,34 @@
  * 本地改动（lfcwiki fork）—— 相对上游 Citizen 的偏离集中在本节，上游同步时需重新应用：
  *   1. 工具区改为可折行，窄视口不再向右溢出被 clip 裁掉；
  *   2. 「段落 / 样式 / 帮助」三组不再按视口隐藏，功能保持完整；
- *   3. sticky 与 floating 两种吸顶状态都让开固定页头。
+ *   3. sticky 与 floating 两种吸顶状态用同一个 top，切换不跳动。
  * ------------------------------------------------------------------------ */
 /* Responsive handling */
 .ve-init-mw-desktopArticleTarget-toolbar {
 	/* Fix z-index */
 	z-index: @z-index-sticky;
 
-	/* 吸顶分两种状态，不能在同一层对抗：
-	   sticky（未浮动）—— 工具条自身让开页头；
-	   floating（已浮动）—— VE 把 top 改成 -1px 补 Firefox 的1px 舍入缝
-	   （.ve-ui-positionedTargetToolbar-floatable.ve-ui-toolbar-floating 特异度更高），
-	   所以改成让 bar 整体下移。缺了这两条，工具栏会钻到 fixed 页头底下。 */
-	&:not(.ve-ui-toolbar-floating) {
+	& {
 		top: var( --header-size-block-start );
+	}
+
+	/* 浮动状态要还原两处 VE 的补偿，否则工具栏相对 sticky 态整体位移 1px，
+	   滚动到顶切换状态时看得见跳：
+	     1. top: -1px —— 选择器 .ve-ui-positionedTargetToolbar-floatable
+	        .ve-ui-toolbar-floating 特异度 (0,3,0)，高于本类名，须用同等
+	        特异度覆盖（皮肤 skinStyle 排在扩展模块样式之后，同特异度后者胜）；
+	     2. border-top: 1px 白色 —— 它占位，会把下面的 bar 再推下 1px。
+	   两处本来都是补 Firefox 下 top:0 的 1px 舍入缝；本站工具栏停在页头下方
+	   56px 处、与页头的 1px 边框相接，那个缝不存在，不需要这层遮盖。 */
+	&.ve-ui-positionedTargetToolbar-floatable.ve-ui-toolbar-floating {
+		top: var( --header-size-block-start );
+		border-top: 0;
 	}
 
 	> .oo-ui-toolbar-bar {
 		/* Fix weird gap between save button and toolbar bottom */
 		border-bottom: 0;
 		box-shadow: 0 1px 0 0 var( --border-color-base );
-
-		/* 浮动状态的整体下移。上游只在 ≥桌面断点里给，手机档会贴到视口顶。 */
-		.ve-ui-toolbar-floating& {
-			top: var( --header-size-block-start );
-		}
 
 		> .oo-ui-toolbar-tools {
 			position: relative;

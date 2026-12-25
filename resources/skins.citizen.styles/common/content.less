@@ -73,7 +73,12 @@
 // See https://phabricator.wikimedia.org/T13555
 // Spacing lives beside the bare-heading ladder in skinning/elements.less; only
 // layout is left here.
-.mw-heading {
+// 本地改动：.mw-heading 不总是包装层。Parsoid 会把这个 class 直接标在 hN 元素
+// 上（VE 编辑态即如此），那里它就是标题本身。flex 只对包装层有意义——核心
+// 生成的 div 与 DiscussionTools 的 section.mw-heading2 都需要它；落在 hN 上时，
+// 标题内部的文本节点与 <b> / <a> 会各自成为 flex item 横向排开，标题被拆成
+// 几段。所以按「不是 heading 元素本身」判定，不能按标签名，包装层并不只有 div。
+.mw-heading:not( :is( h1, h2, h3, h4, h5, h6 ) ) {
 	display: flex;
 	align-items: center;
 

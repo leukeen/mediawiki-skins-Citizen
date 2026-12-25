@@ -148,20 +148,34 @@
 	border-left-color: var( --border-color-base );
 }
 
+/* ---------------------------------------------------------------------------
+ * 本地改动（lfcwiki fork）—— 相对上游 Citizen 的偏离集中在本节，上游同步时需重新应用：
+ *   1. 工具区改为可折行，窄视口不再向右溢出被 clip 裁掉；
+ *   2. 「段落 / 样式 / 帮助」三组不再按视口隐藏，功能保持完整；
+ *   3. sticky 与 floating 两种吸顶状态都让开固定页头。
+ * ------------------------------------------------------------------------ */
 /* Responsive handling */
 .ve-init-mw-desktopArticleTarget-toolbar {
 	/* Fix z-index */
 	z-index: @z-index-sticky;
+
+	/* 吸顶分两种状态，不能在同一层对抗：
+	   sticky（未浮动）—— 工具条自身让开页头；
+	   floating（已浮动）—— VE 把 top 改成 -1px 补 Firefox 的1px 舍入缝
+	   （.ve-ui-positionedTargetToolbar-floatable.ve-ui-toolbar-floating 特异度更高），
+	   所以改成让 bar 整体下移。缺了这两条，工具栏会钻到 fixed 页头底下。 */
+	&:not(.ve-ui-toolbar-floating) {
+		top: var( --header-size-block-start );
+	}
 
 	> .oo-ui-toolbar-bar {
 		/* Fix weird gap between save button and toolbar bottom */
 		border-bottom: 0;
 		box-shadow: 0 1px 0 0 var( --border-color-base );
 
-		@media ( min-width: @min-width-breakpoint-desktop ) {
-			.ve-ui-toolbar-floating& {
-				top: var( --header-size-block-start );
-			}
+		/* 浮动状态的整体下移。上游只在 ≥桌面断点里给，手机档会贴到视口顶。 */
+		.ve-ui-toolbar-floating& {
+			top: var( --header-size-block-start );
 		}
 
 		> .oo-ui-toolbar-tools {
@@ -169,10 +183,26 @@
 			// Needed to hide overflow tools
 			background: var( --color-surface-0 );
 
+			/* 上游是 inline-block + nowrap（再加一条对 inline 无意义的 max-width）：
+			   宽度不够时工具组向右溢出，被本工具栏的 overflow-x: clip 裁掉。
+			   改为 inline，工具组在当前行盒里自然流动，排不下就换行，
+			   宽度约束由换行本身承担，因此不再保留那条 max-width。 */
 			&:first-child {
-				display: inline-block;
-				max-width: ~'calc( 100% - 250px )';
-				white-space: nowrap;
+				display: inline;
+				white-space: normal;
+			}
+
+			/* 上游在 1120px 以下用 display: none 藏掉这三组，理由是「小视口下
+			   不太有用」，本质是 nowrap 时代腾位置的权宜之计。工具栏已可折行，
+			   这里显式恢复，功能不随视口缩水。
+			   注意：直接删掉上游那条规则并不生效，VE 自身样式
+			   仍会把它们压成 none，必须反向声明。 */
+			.ve-ui-toolbar-group {
+				&-format,
+				&-style,
+				&-help {
+					display: inline-block;
+				}
 			}
 		}
 
@@ -195,17 +225,6 @@
 				line-height: 1;
 				content: '✓';
 			}
-		}
-	}
-}
-
-/* Hide less useful buttons on small viewport */
-@media ( max-width: @max-width-breakpoint-tablet ) {
-	.ve-ui-toolbar-group {
-		&-format,
-		&-style,
-		&-help {
-			display: none;
 		}
 	}
 }

@@ -77,6 +77,9 @@ const init = ( { document, window, mw, IntersectionObserver } ) => {
 	// 栏就没有位置可站（会直接压在导航条上）。判定收在这里，CSS 只留兜底（文档 6.20）。
 	const isAutohideOn = () => document.documentElement.classList.contains( AUTOHIDE_CLASS );
 	const isStickyHeaderWanted = () => !isNarrow() || ( isMobileTopHeader() && isAutohideOn() );
+	// VE 占用页面时不唤起吸顶栏：进入时 ve-activated 先于 activationStart 挂上，
+	// 退出时先撤类、再 fire deactivationComplete，读这个类双向都成立。
+	const isVeActive = () => document.documentElement.classList.contains( 've-activated' );
 
 	// Built on first use rather than up front, because below tablet the bar is
 	// hidden and there is nothing for it to do — and building it is not free:
@@ -119,6 +122,11 @@ const init = ( { document, window, mw, IntersectionObserver } ) => {
 	// sticky header, which was harmless while that bar existed everywhere and
 	// would have taken autohide down with it on mobile once it stopped.
 	const resumeStickyHeader = () => {
+		// VE 占用态下所有唤起路径（滚动相交、断点切换、偏好切换、退出回调）都在此收口，
+		// 一律不挂监听、不建实例、不显示；退出 VE 的 deactivationComplete 来时类已撤，不会被这里误挡。
+		if ( isVeActive() ) {
+			return;
+		}
 		if ( !document.body.classList.contains( PAGE_TITLE_INTERSECTION_CLASS ) ) {
 			return;
 		}

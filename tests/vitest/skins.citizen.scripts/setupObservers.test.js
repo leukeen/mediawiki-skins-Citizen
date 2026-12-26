@@ -130,4 +130,33 @@ describe( 'setupObservers', () => {
 		);
 		expect( observed ).toBe( true );
 	} );
+
+	it( 'does not resume the sticky header while VE is activated', () => {
+		document.documentElement.classList.add( 've-activated' );
+		document.body.innerHTML = `
+			<div id="bodyContent"></div>
+			<div id="citizen-page-header-sticky-sentinel"></div>
+		`;
+		const win = createMockWindow();
+		const ioCallbacks = [];
+		const MockIntersectionObserver = vi.fn( function ( callback ) {
+			ioCallbacks.push( callback );
+			this.observe = vi.fn();
+			this.unobserve = vi.fn();
+			this.disconnect = vi.fn();
+		} );
+
+		setupObservers.init( {
+			document,
+			window: win,
+			mw,
+			IntersectionObserver: MockIntersectionObserver
+		} );
+
+		// 标题滚出视口走 show() 路径；VE 占用态下闸门直接收口，方向监听不应挂上。
+		ioCallbacks.forEach( ( cb ) => cb( [ { isIntersecting: false, boundingClientRect: { top: -10 } } ] ) );
+
+		expect( win.addEventListener ).not.toHaveBeenCalledWith( 'scroll', expect.any( Function ) );
+		document.documentElement.classList.remove( 've-activated' );
+	} );
 } );

@@ -41,6 +41,14 @@ p:not( .mw-empty-elt ) {
 	}
 }
 
+/* lfcwiki: VE 编辑态，光标落在不可编辑块（表格等）前时，上游会在段落与块之间
+ * 插一个 absolute 0×0 的光标占位 .ve-ce-cursorHolder。它脱离文档流、不占流位置，
+ * 但会打断相邻兄弟 `+` 选择器，使上面的收紧规则失配、块间距回落半个单位。
+ * 这里补一条穿透 holder 的同源规则；阅读态不存在 holder，选择器不命中，无副作用。 */
+p:not( .mw-empty-elt ) + .ve-ce-cursorHolder + :is( ul, ol, table, dl, blockquote ) {
+	margin-top: calc( var( --space-content-half ) * -1 );
+}
+
 blockquote {
 	font-style: italic;
 	text-wrap: pretty;
